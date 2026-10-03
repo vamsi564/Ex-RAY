@@ -1,0 +1,22 @@
+import type {StylePack} from './stylePack';
+import {stoneLightV1} from './packs/stoneLight';
+
+export type {StylePack, CategoryStyle, ChangeStyle} from './stylePack';
+export {stoneLightV1} from './packs/stoneLight';
+
+const PACKS: ReadonlyArray<StylePack> = [stoneLightV1];
+
+/** Resolves a style pack by name and version; unknown packs are an error, not a fallback. */
+export function getStylePack(name: string, version: string): StylePack {
+  const pack = PACKS.find(p => p.name === name && p.version === version);
+  if (!pack) {
+    const known = PACKS.map(p => `${p.name}@${p.version}`).join(', ');
+    throw new Error(`Unknown style pack "${name}@${version}". Known: ${known}`);
+  }
+  return pack;
+}
+
+/** Resolves a category to its colours, falling back to `default`. */
+export function getCategoryStyle(pack: StylePack, category: string) {
+  return pack.categories[category] ?? pack.categories.default;
+}

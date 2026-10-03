@@ -1,0 +1,24 @@
+{
+  "name": "exray-visual-compiler",
+  "private": true,
+  "version": "0.0.0",
+  "description": "Ex-RAY Visual Compiler: deterministic EvidenceBundle -> StorySpec -> SceneSpec -> Motion Canvas rendering.",
+  "scripts": {
+    "start": "vite",
+    "serve": "vite",
+    "typecheck": "tsc",
+    "build": "tsc && vite build",
+    "test": "node scripts/run-tests.mjs",
+    "check": "npm run typecheck && npm test"
+  },
+  "dependencies": {
+    "@motion-canvas/core": "^3.17.2",
+    "@motion-canvas/2d": "^3.17.2"
+  },
+  "devDependencies": {
+    "@motion-canvas/ui": "^3.17.2",
+    "@motion-canvas/vite-plugin": "^3.17.2",
+    "typescript": "^5.2.2",
+    "vite": "^4.0.0"
+  }
+}
