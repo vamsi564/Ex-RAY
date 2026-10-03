@@ -64,3 +64,7 @@ Nothing under `src/exray/compiler`, `src/exray/primitives` or `src/scenes` needs
 - Single-row flow layout; the planner compresses the node gap to the style minimum and then reports overflow.
 - Change indicators target nodes only; relationship changes are a later milestone.
 - No author attribution overlay; add it as a screen-space label when wanted.
+
+## Provenance
+
+`docs/PROVENANCE.md` records where every piece of material came from and what is unresolved; `docs/THIRD_PARTY_INVENTORY.md` lists dependencies, fonts and tools with licences. Both are engineering inventories, not legal clearance.

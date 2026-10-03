@@ -104,6 +104,26 @@ EvidenceBundle -> StorySpec -> SceneSpec -> RenderPlan -> Motion Canvas scene
   `docs/evidence/<milestone>/`.
 - Report failures as failures. Say what could not be verified.
 
+## Provenance and rights safeguards
+
+`docs/PROVENANCE.md` and `docs/THIRD_PARTY_INVENTORY.md` are engineering inventories,
+not legal clearance. Never describe this repository as clean-room, patent-safe or legally
+cleared.
+
+- No further reuse of sibling-repository or skill material (code, values, documents,
+  stills, prompts) without approval recorded in `docs/PROVENANCE.md` first.
+- No employer-confidential material and no unauthorized customer data anywhere: not in
+  fixtures, evidence, docs, prompts, tests or commit messages.
+- No live instance access, no scraping, no uploads of repository or sibling material to
+  external AI services beyond the approved Claude Code session, no publication (including
+  shareable links or artifacts) and no customer delivery without the Product Owner's
+  explicit approval.
+- Use fictional fixtures, marked ILLUSTRATIVE, while rights remain unresolved.
+- Every new dependency, font, icon, texture or other asset, and every copied or adapted
+  item, gets a row in the inventories in the same change that introduces it.
+- Preserve evidence and history: do not delete `docs/evidence/*` or rewrite commits to
+  remove provenance.
+
 ## Git
 
 - Commit only when the milestone prompt authorizes it. One logical commit per
