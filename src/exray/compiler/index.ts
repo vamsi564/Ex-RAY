@@ -6,6 +6,8 @@ import {buildSceneSpecs} from './sceneBuilder';
 export {buildSceneSpecs} from './sceneBuilder';
 export {buildRenderPlan} from './renderPlan';
 export type * from './renderPlan';
+export {buildTexture, validateTexturePolicy} from './texture';
+export type {PlannedTexture, StipplePoint} from './texture';
 
 /**
  * The pure half of the pipeline:

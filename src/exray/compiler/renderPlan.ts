@@ -5,23 +5,29 @@ import type {
   LabelElement,
   NodeElement,
   RenderSpec,
+  ScenePhase,
   SceneSpec,
 } from '../contracts';
 import {isRenderSpecConsistent} from '../contracts/render';
 import {getCategoryStyle, type StylePack} from '../style';
 import {createRng, type Rng} from '../utils/seed';
+import {buildTexture, type PlannedTexture} from './texture';
 
 /**
  * Render planner: SceneSpec + RenderSpec + StylePack -> RenderPlan.
  *
  * The RenderPlan is the compiler's complete set of visual decisions as plain
- * data: coordinates, sizes, colours, fonts and a timeline. It is pure (no
- * Motion Canvas, no DOM, no randomness other than the seeded `Rng`), which
- * makes determinism testable in Node and keeps the Motion Canvas emitter a
- * mechanical translation.
+ * data: coordinates, sizes, colours, fonts, a phased timeline and, when the
+ * pack asks for it, an explicit texture point list. It is pure (no Motion
+ * Canvas, no DOM, no randomness other than the seeded `Rng`), which makes
+ * determinism testable in Node and keeps the emitter a mechanical translation.
  *
- * Every seed-driven decision is recorded in `plan.decisions`, so a report can
- * show exactly what a variant changed.
+ * Every seed-driven decision is recorded in `plan.decisions`. Semantic
+ * decisions draw from per-element forks; the texture draws from its own
+ * `texture` fork, so neither can reshuffle the other.
+ *
+ * A single-phase scene (Milestone 1 stories) produces exactly the Milestone 1
+ * timeline; multi-phase scenes schedule each phase back to back.
  */
 
 export interface PlannedNode {
@@ -43,6 +49,8 @@ export interface PlannedNode {
   subtitleColor: string;
   revealAt: number;
   revealDuration: number;
+  /** Explicit shadow; absent keeps the primitive default. */
+  shadow?: {color: string; blur: number; offsetY: number};
 }
 
 export interface PlannedConnector {
@@ -69,9 +77,12 @@ export interface PlannedLabel {
   fontWeight: number;
   letterSpacing: number;
   color: string;
-  pill?: {fill: string; padding: [number, number]; radius: number};
+  pill?: {fill: string; padding: [number, number]; radius: number; stroke?: string; lineWidth?: number; shadow?: 'none'};
   revealAt: number;
   revealDuration: number;
+  /** When set, the label fades out again (captions of a finished phase). */
+  hideAt?: number;
+  hideDuration?: number;
 }
 
 export interface PlannedIndicator {
@@ -101,9 +112,56 @@ export interface PlannedIndicator {
   pulseDuration: number;
 }
 
+export interface PlannedTextSegment {
+  id: string;
+  text: string;
+  fontSize: number;
+  fontWeight: number;
+  color: string;
+  revealAt: number;
+  revealDuration: number;
+}
+
+export interface PlannedTextRow {
+  id: string;
+  space: 'world';
+  x: number;
+  y: number;
+  align: 'left' | 'center' | 'right';
+  gap: number;
+  segments: PlannedTextSegment[];
+}
+
+export interface PlannedTraveller {
+  id: string;
+  radius: number;
+  fill: string;
+  stroke: string;
+  lineWidth: number;
+  label?: {text: string; fontSize: number; fontWeight: number; color: string; offsetY: number};
+  fade: number;
+  segments: Array<{connectorId: string; at: number; duration: number}>;
+}
+
+export interface PlannedOpacityStep {
+  targetId: string;
+  targetKind: 'node' | 'connector';
+  at: number;
+  duration: number;
+  level: number;
+}
+
 export interface PlannedCamera {
   enter: {x: number; y: number; scale: number};
   focus?: {x: number; y: number; scale: number; at: number; duration: number};
+}
+
+export interface PlannedPhase {
+  id: string;
+  intent: ScenePhase['intent'];
+  start: number;
+  end: number;
+  contentEnd: number;
 }
 
 export interface PlannedTimeline {
@@ -115,6 +173,7 @@ export interface PlannedTimeline {
   exitAt: number;
   exitKind: 'fade' | 'none';
   exitDuration: number;
+  phases: PlannedPhase[];
 }
 
 export interface VisualDecision {
@@ -141,6 +200,10 @@ export interface RenderPlan {
   connectors: PlannedConnector[];
   labels: PlannedLabel[];
   indicators: PlannedIndicator[];
+  textRows: PlannedTextRow[];
+  travellers: PlannedTraveller[];
+  opacitySteps: PlannedOpacityStep[];
+  texture?: PlannedTexture;
   timeline: PlannedTimeline;
   decisions: VisualDecision[];
   warnings: string[];
@@ -148,8 +211,20 @@ export interface RenderPlan {
 
 /** How far a focused element drifts toward the frame centre (0 = stays put, 1 = centred). */
 const FOCUS_PULL = 0.15;
-/** Pause between phases, as a fraction of the node stagger. */
+/** Pause between phases of a single-phase scene, as a fraction of the node stagger. */
 const PHASE_PAUSE = 0.8;
+/** Seconds after a later phase starts before its structure reveals begin. */
+const LATE_REVEAL_LEAD = 0.1;
+/** Caption fade in Milestone 1 scenes. */
+const CAPTION_REVEAL = 0.5;
+
+interface PhaseEntry {
+  phase: ScenePhase;
+  index: number;
+  start: number;
+  end: number;
+  ends: number[];
+}
 
 export function buildRenderPlan(scene: SceneSpec, render: RenderSpec, style: StylePack): RenderPlan {
   if (!isRenderSpecConsistent(render)) {
@@ -164,12 +239,24 @@ export function buildRenderPlan(scene: SceneSpec, render: RenderSpec, style: Sty
   if (style.variation.staggerJitter * 2 >= style.motion.nodeStagger) {
     throw new Error(`Style "${style.name}@${style.version}": staggerJitter must be < nodeStagger / 2 so reveal order is stable`);
   }
+  if (!scene.phases || scene.phases.length === 0) {
+    throw new Error(`Scene "${scene.id}" has no phases`);
+  }
+  const phaseSum = round(scene.phases.reduce((sum, p) => sum + p.duration, 0));
+  if (phaseSum !== round(scene.duration)) {
+    throw new Error(`Scene "${scene.id}": phase durations sum to ${phaseSum}s but the scene duration is ${scene.duration}s`);
+  }
+  const multiPhase = scene.phases.length > 1;
+  const phasePolicy = style.phases;
+  if (multiPhase && !phasePolicy) {
+    throw new Error(`Style "${style.name}@${style.version}" has no phases policy; it cannot render the ${scene.phases.length}-phase scene "${scene.id}"`);
+  }
 
   const rng = createRng(render.seed).fork(scene.id);
   const decisions: VisualDecision[] = [];
   const warnings: string[] = [];
-  const record = (element: string, decision: string, value: unknown, stream: Rng) =>
-    decisions.push({element, decision, value, stream: stream.label});
+  const record = (element: string, decision: string, value: unknown, stream: Rng | string) =>
+    decisions.push({element, decision, value, stream: typeof stream === 'string' ? stream : stream.label});
 
   const nodeElements = scene.elements.filter((e): e is NodeElement => e.type === 'node').sort((a, b) => a.order - b.order);
   const connectorElements = scene.elements.filter((e): e is ConnectorElement => e.type === 'connector');
@@ -179,6 +266,17 @@ export function buildRenderPlan(scene: SceneSpec, render: RenderSpec, style: Sty
   const enterDuration = scene.transitions.enter.kind === 'fade' ? scene.transitions.enter.duration : 0;
   const exitDuration = scene.transitions.exit.kind === 'fade' ? scene.transitions.exit.duration : 0;
   const phasePause = style.motion.nodeStagger * PHASE_PAUSE;
+
+  // ---- phase schedule: back to back ----
+  const schedule: PhaseEntry[] = [];
+  let cursor = 0;
+  scene.phases.forEach((phase, index) => {
+    const start = round(cursor);
+    cursor = round(cursor + phase.duration);
+    schedule.push({phase, index, start, end: cursor, ends: []});
+  });
+  const entryRevealing = (predicate: (p: ScenePhase) => boolean): PhaseEntry => schedule.find(e => predicate(e.phase)) ?? schedule[0];
+  const entryById = (id: string): PhaseEntry => schedule.find(e => e.phase.id === id)!;
 
   // ---- nodes: one horizontal flow row, in narrative order ----
   const n = nodeElements.length;
@@ -205,6 +303,10 @@ export function buildRenderPlan(scene: SceneSpec, render: RenderSpec, style: Sty
     record(el.id, 'position-jitter', {x: round(jitter.x), y: round(jitter.y)}, stream);
     record(el.id, 'reveal-offset', round(timing), stream);
     const colors = getCategoryStyle(style, el.category);
+    const entry = entryRevealing(p => p.reveals.nodes.includes(el.id));
+    const base = entry.index === 0 ? nodeStart : entry.start + LATE_REVEAL_LEAD;
+    const revealAt = round(base + i * style.motion.nodeStagger + timing);
+    entry.ends.push(revealAt + style.motion.nodeReveal);
     return {
       id: el.id,
       x: round(firstX + i * spacing + jitter.x),
@@ -222,8 +324,9 @@ export function buildRenderPlan(scene: SceneSpec, render: RenderSpec, style: Sty
       subtitleSize: style.node.subtitleSize,
       titleColor: style.text.title,
       subtitleColor: style.text.subtitle,
-      revealAt: round(nodeStart + i * style.motion.nodeStagger + timing),
+      revealAt,
       revealDuration: style.motion.nodeReveal,
+      ...(style.node.shadow ? {shadow: {...style.node.shadow}} : {}),
     };
   });
   const nodeById = new Map(nodes.map(node => [node.id, node]));
@@ -250,6 +353,9 @@ export function buildRenderPlan(scene: SceneSpec, render: RenderSpec, style: Sty
       const down = to.y > from.y ? 1 : -1;
       points = [[from.x, round(from.y + down * vhalf)], [to.x, round(to.y - down * vhalf)]];
     }
+    const entry = entryRevealing(p => p.reveals.connectors.includes(el.id));
+    const revealAt = round(Math.max(entry.start, Math.max(from.revealAt, to.revealAt) + style.motion.nodeReveal * 0.5));
+    entry.ends.push(revealAt + style.motion.connectorDraw);
     return {
       id: el.id,
       points,
@@ -258,10 +364,11 @@ export function buildRenderPlan(scene: SceneSpec, render: RenderSpec, style: Sty
       dashed: el.lineStyle === 'dashed',
       arrow: el.arrow,
       arrowSize: style.connector.arrowSize,
-      revealAt: round(Math.max(from.revealAt, to.revealAt) + style.motion.nodeReveal * 0.5),
+      revealAt,
       drawDuration: style.motion.connectorDraw,
     };
   });
+  const connectorById = new Map(connectors.map(c => [c.id, c]));
 
   const structureEnd = Math.max(
     ...nodes.map(node => node.revealAt + node.revealDuration),
@@ -269,7 +376,8 @@ export function buildRenderPlan(scene: SceneSpec, render: RenderSpec, style: Sty
   );
 
   // ---- change indicators: ring + badge on the target node, then pulses ----
-  const indicators: PlannedIndicator[] = indicatorElements.map((el, i) => {
+  const indicatorPhaseCounter = new Map<string, number>();
+  const indicators: PlannedIndicator[] = indicatorElements.map(el => {
     const target = needNode(el.target, `change indicator "${el.id}"`);
     const stream = rng.fork(`indicator:${el.id}`);
     const pulses = stream.int(style.variation.pulseCount[0], style.variation.pulseCount[1]);
@@ -278,6 +386,12 @@ export function buildRenderPlan(scene: SceneSpec, render: RenderSpec, style: Sty
     record(el.id, 'pulse-scale', pulseScale, stream);
     const change = style.change[el.state];
     const pad = style.indicator.padding;
+    const entry = entryRevealing(p => p.reveals.indicators.includes(el.id));
+    const i = indicatorPhaseCounter.get(entry.phase.id) ?? 0;
+    indicatorPhaseCounter.set(entry.phase.id, i + 1);
+    const base = entry.index === 0 ? structureEnd + phasePause : entry.start + (phasePolicy?.indicatorLead ?? phasePause);
+    const revealAt = round(base + i * style.motion.nodeStagger);
+    entry.ends.push(revealAt + style.motion.indicatorReveal + pulses * style.motion.pulseDuration);
     return {
       id: el.id,
       targetId: target.id,
@@ -298,16 +412,18 @@ export function buildRenderPlan(scene: SceneSpec, render: RenderSpec, style: Sty
         padding: style.indicator.badgePadding,
         radius: style.indicator.badgeRadius,
       },
-      revealAt: round(structureEnd + phasePause + i * style.motion.nodeStagger),
+      revealAt,
       revealDuration: style.motion.indicatorReveal,
       pulses,
       pulseScale,
       pulseDuration: style.motion.pulseDuration,
     };
   });
+  const indicatorById = new Map(indicators.map(ind => [ind.id, ind]));
 
   // ---- labels ----
   const labels: PlannedLabel[] = [];
+  const textRows: PlannedTextRow[] = [];
   const left = -style.frame.width / 2 + style.frame.safeInset;
   const right = style.frame.width / 2 - style.frame.safeInset;
   const top = -style.frame.height / 2 + style.frame.safeInset;
@@ -319,12 +435,30 @@ export function buildRenderPlan(scene: SceneSpec, render: RenderSpec, style: Sty
       case 'marker':
         labels.push(label(el, 'screen', right, top, 'right', 12, 700, 1.4, style.text.marker, 0, 0.4));
         break;
-      case 'caption':
-        labels.push({
-          ...label(el, 'screen', 0, style.caption.y, 'center', style.caption.fontSize, 400, 0, style.caption.textColor, nodeStart + 0.2, 0.5),
-          pill: {fill: style.caption.fill, padding: style.caption.padding, radius: style.caption.radius},
-        });
+      case 'caption': {
+        const entry = el.phase ? entryById(el.phase) : schedule[0];
+        const isFirst = entry.index === 0;
+        const revealAt = isFirst ? nodeStart + 0.2 : entry.start;
+        const revealDuration = isFirst ? CAPTION_REVEAL : phasePolicy!.captionCrossfade;
+        const planned: PlannedLabel = {
+          ...label(el, 'screen', 0, style.caption.y, 'center', style.caption.fontSize, 400, 0, style.caption.textColor, revealAt, revealDuration),
+          pill: {
+            fill: style.caption.fill,
+            padding: style.caption.padding,
+            radius: style.caption.radius,
+            ...(style.caption.stroke ? {stroke: style.caption.stroke, lineWidth: style.caption.lineWidth ?? 1} : {}),
+            ...(style.caption.shadow ? {shadow: style.caption.shadow} : {}),
+          },
+        };
+        const next = schedule[entry.index + 1];
+        if (next) {
+          planned.hideAt = round(next.start - phasePolicy!.captionCrossfade);
+          planned.hideDuration = phasePolicy!.captionCrossfade;
+        }
+        entry.ends.push(revealAt + revealDuration);
+        labels.push(planned);
         break;
+      }
       case 'annotation': {
         if (!el.attachTo) {
           throw new Error(`Scene "${scene.id}": annotation "${el.id}" has no attachTo`);
@@ -336,33 +470,97 @@ export function buildRenderPlan(scene: SceneSpec, render: RenderSpec, style: Sty
       }
     }
   }
-  // Each indicator's detail line is a world label under its ring.
+  // Each indicator explains itself under its ring: an attribute before -> after row when the
+  // evidence states the values (and the pack knows how to show them), else the summary line.
   for (const ind of indicatorElements) {
-    if (!ind.detail) {
-      continue;
-    }
-    const planned = indicators.find(p => p.id === ind.id)!;
+    const planned = indicatorById.get(ind.id)!;
+    const entry = entryRevealing(p => p.reveals.indicators.includes(ind.id));
     const y = round(planned.y + planned.height / 2 + style.indicator.gap);
-    labels.push(
-      label(
-        {type: 'label', id: `${ind.id}:detail`, role: 'annotation', text: ind.detail},
-        'world',
-        planned.x,
-        y,
-        'center',
-        style.indicator.detailFontSize,
-        400,
-        0,
-        style.indicator.detailColor,
-        planned.revealAt + planned.revealDuration * 0.5,
-        0.4,
-      ),
-    );
+    const detailAt = round(planned.revealAt + planned.revealDuration * 0.5);
+    if (ind.attribute && ind.before !== undefined && ind.after !== undefined && phasePolicy) {
+      const d = phasePolicy.changeDetail;
+      const step = d.revealStep;
+      const segments: PlannedTextSegment[] = [
+        {id: `${ind.id}:attribute`, text: ind.attribute, fontSize: d.attributeSize, fontWeight: 400, color: d.attributeColor, revealAt: detailAt, revealDuration: 0.35},
+        {id: `${ind.id}:before`, text: ind.before, fontSize: d.valueSize, fontWeight: 400, color: d.beforeColor, revealAt: round(detailAt + step), revealDuration: 0.35},
+        {id: `${ind.id}:arrow`, text: d.arrow, fontSize: d.valueSize, fontWeight: 400, color: d.arrowColor, revealAt: round(detailAt + 2 * step), revealDuration: 0.35},
+        {id: `${ind.id}:after`, text: ind.after, fontSize: d.valueSize, fontWeight: d.afterWeight, color: d.afterColor, revealAt: round(detailAt + 2 * step), revealDuration: 0.35},
+      ];
+      textRows.push({id: `${ind.id}:detail`, space: 'world', x: planned.x, y: round(y + d.valueSize / 2), align: 'center', gap: d.gap, segments});
+      entry.ends.push(detailAt + 2 * step + 0.35);
+    } else if (ind.detail) {
+      labels.push(
+        label(
+          {type: 'label', id: `${ind.id}:detail`, role: 'annotation', text: ind.detail},
+          'world',
+          planned.x,
+          y,
+          'center',
+          style.indicator.detailFontSize,
+          400,
+          0,
+          style.indicator.detailColor,
+          detailAt,
+          0.4,
+        ),
+      );
+      entry.ends.push(detailAt + 0.4);
+    }
+  }
+
+  // ---- phase behaviour: quieting, the flow traveller ----
+  const opacitySteps: PlannedOpacityStep[] = [];
+  const travellers: PlannedTraveller[] = [];
+  if (phasePolicy) {
+    const changedSoFar = new Set<string>();
+    for (const entry of schedule) {
+      const {phase} = entry;
+      if (phase.intent === 'reveal-change') {
+        const targets = new Set(phase.reveals.indicators.map(id => indicatorById.get(id)?.targetId).filter((t): t is string => !!t));
+        for (const t of targets) changedSoFar.add(t);
+        quietAll(nodes, connectors, targets, entry.start, phasePolicy.quietDuration, phasePolicy.quietLevel, opacitySteps);
+        entry.ends.push(entry.start + phasePolicy.quietDuration);
+      } else if (phase.intent === 'return-to-context') {
+        quietAll(nodes, connectors, changedSoFar, entry.start, phasePolicy.quietDuration, phasePolicy.contextLevel, opacitySteps);
+        entry.ends.push(entry.start + phasePolicy.quietDuration);
+      } else if (phase.intent === 'follow') {
+        const path = phase.path ?? [];
+        if (path.length === 0) {
+          throw new Error(`Scene "${scene.id}": follow phase "${phase.id}" has no path`);
+        }
+        for (const id of path) {
+          if (!connectorById.has(id)) {
+            throw new Error(`Scene "${scene.id}": follow phase "${phase.id}" references unknown connector "${id}"`);
+          }
+        }
+        const tp = phasePolicy.traveller;
+        const available = phase.duration - 2 * tp.fade - 0.2;
+        if (available <= 0) {
+          throw new Error(`Scene "${scene.id}": follow phase "${phase.id}" (${phase.duration}s) is too short for the traveller`);
+        }
+        const segmentDuration = round(Math.min(tp.segmentDuration, available / path.length));
+        const segments = path.map((connectorId, k) => ({connectorId, at: round(entry.start + tp.fade + k * segmentDuration), duration: segmentDuration}));
+        const last = segments[segments.length - 1];
+        travellers.push({
+          id: `${phase.id}:traveller`,
+          radius: tp.radius,
+          fill: tp.fill,
+          stroke: tp.stroke,
+          lineWidth: tp.lineWidth,
+          ...(phase.flowLabel ? {label: {...tp.label, text: phase.flowLabel}} : {}),
+          fade: tp.fade,
+          segments,
+        });
+        entry.ends.push(last.at + last.duration + tp.fade);
+      }
+    }
+  } else if (scene.phases.some(p => p.intent === 'follow')) {
+    throw new Error(`Style "${style.name}@${style.version}" has no phases policy; it cannot render a follow phase`);
   }
 
   // ---- camera ----
   const camera: PlannedCamera = {enter: {x: 0, y: 0, scale: 1}};
-  if (scene.camera.framing === 'focus') {
+  if (scene.camera.framing === 'focus' && style.camera?.mode !== 'fixed') {
     if (!scene.camera.focusElementId) {
       throw new Error(`Scene "${scene.id}": camera.focus needs focusElementId`);
     }
@@ -377,19 +575,34 @@ export function buildRenderPlan(scene: SceneSpec, render: RenderSpec, style: Sty
       at: round(at),
       duration: style.motion.focusDuration,
     };
+    const entry = indicators.length > 0 ? entryRevealing(p => p.reveals.indicators.includes(indicatorElements[0].id)) : schedule[0];
+    entry.ends.push(camera.focus.at + camera.focus.duration);
+  }
+
+  // ---- texture (its own rng stream; never touches semantic forks) ----
+  let texture: PlannedTexture | undefined;
+  if (style.texture) {
+    const built = buildTexture(style.texture, {width: style.frame.width, height: style.frame.height}, render.variant, rng.fork('texture'));
+    texture = built.texture;
+    for (const d of built.decisions) {
+      record('texture', d.decision, d.value, d.stream);
+    }
   }
 
   // ---- timeline ----
-  const ends: number[] = [
-    enterDuration,
-    structureEnd,
-    ...indicators.map(ind => ind.revealAt + ind.revealDuration + ind.pulses * ind.pulseDuration),
-    ...labels.map(l => l.revealAt + l.revealDuration),
-  ];
-  if (camera.focus) {
-    ends.push(camera.focus.at + camera.focus.duration);
+  const phases: PlannedPhase[] = schedule.map(entry => ({
+    id: entry.phase.id,
+    intent: entry.phase.intent,
+    start: entry.start,
+    end: entry.end,
+    contentEnd: round(Math.max(entry.start, ...entry.ends)),
+  }));
+  for (const planned of phases.slice(0, -1)) {
+    if (planned.contentEnd > planned.end + 1e-6) {
+      throw new Error(`Scene "${scene.id}": phase "${planned.id}" (${round(planned.end - planned.start)}s) is too short; its content needs ${round(planned.contentEnd - planned.start)}s`);
+    }
   }
-  const contentEnd = round(Math.max(...ends));
+  const contentEnd = round(Math.max(enterDuration, ...phases.map(p => p.contentEnd)));
   const exitAt = round(scene.duration - exitDuration);
   const holdDuration = round(exitAt - contentEnd);
   if (holdDuration < 0) {
@@ -415,6 +628,10 @@ export function buildRenderPlan(scene: SceneSpec, render: RenderSpec, style: Sty
     connectors,
     labels,
     indicators,
+    textRows,
+    travellers,
+    opacitySteps,
+    ...(texture ? {texture} : {}),
     timeline: {
       enterKind: scene.transitions.enter.kind,
       enterDuration,
@@ -423,10 +640,30 @@ export function buildRenderPlan(scene: SceneSpec, render: RenderSpec, style: Sty
       exitAt,
       exitKind: scene.transitions.exit.kind,
       exitDuration,
+      phases,
     },
     decisions,
     warnings,
   };
+}
+
+function quietAll(
+  nodes: PlannedNode[],
+  connectors: PlannedConnector[],
+  keepClear: Set<string>,
+  at: number,
+  duration: number,
+  level: number,
+  out: PlannedOpacityStep[],
+): void {
+  for (const node of nodes) {
+    if (!keepClear.has(node.id)) {
+      out.push({targetId: node.id, targetKind: 'node', at, duration, level});
+    }
+  }
+  for (const c of connectors) {
+    out.push({targetId: c.id, targetKind: 'connector', at, duration, level});
+  }
 }
 
 function label(
@@ -447,5 +684,6 @@ function label(
 
 function round(value: number, places = 3): number {
   const f = 10 ** places;
-  return Math.round(value * f) / f;
+  const r = Math.round(value * f) / f;
+  return r === 0 ? 0 : r; // never -0
 }

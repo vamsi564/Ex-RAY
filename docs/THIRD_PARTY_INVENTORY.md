@@ -235,7 +235,7 @@ on the rendering machine, which also affects pixel reproducibility.
 
 | Font | Referenced as | Present on this machine | Rendered in M1 evidence | Licence | Notes |
 |---|---|---|---|---|---|
-| Inter 4.1 (bundled) | the only font of `neutral@1`, as alias `ExrayInter` | **yes, in the repository**: `public/fonts/inter/InterVariable.woff2` (sha256 693b77d4f32ee9b8bfc995589b5fad5e99adf2832738661f5402f9978429a8e3, 352240 bytes) from the official release zip (sha256 9883fdd4a49d4fb66bd8177ba6625ef9a64aa45899767dde3d36aa425756b11e); `LICENSE.txt` (OFL 1.1) and `fonts.lock.json` alongside | yes, all text in docs/evidence/m1-2 | SIL OFL 1.1, Copyright (c) 2016 The Inter Project Authors | the harness verifies the asset hash and the in-page FontFace before export; `stone-light@1` still lists `Inter` first by name, which is not the alias and is not installed |
+| Inter 4.1 (bundled) | the only font of `neutral@1`, as alias `ExrayInter` | **yes, in the repository**: `public/fonts/inter/InterVariable.woff2` (sha256 693b77d4f32ee9b8bfc995589b5fad5e99adf2832738661f5402f9978429a8e3, 352240 bytes) from the official release zip (sha256 9883fdd4a49d4fb66bd8177ba6625ef9a64aa45899767dde3d36aa425756b11e); `LICENSE.txt` (OFL 1.1) and `fonts.lock.json` alongside | yes, all text in docs/evidence/m1-2 | SIL OFL 1.1, Copyright (c) 2016 The Inter Project Authors | registered from its bytes by `src/fonts.ts` and kept in use by `src/fonts.css`; the harness verifies the asset hash, the in-page FontFace, a canvas metrics signature before/after export and a 100 ms in-export trace; `stone-light@1` still lists `Inter` first by name, which is not the alias and is not installed |
 | Helvetica Neue | second sans choice of `stone-light@1` only | yes (`/System/Library/Fonts/HelveticaNeue.ttc`) | **yes, all text in docs/evidence/m1** (M1 evidence only; not used by `neutral@1`) | Apple macOS Software License Agreement (system font) | NEEDS REVIEW: terms for commercial distribution of rendered video and for use on non-Apple render machines; the font file itself must not be redistributed |
 | Arial | third sans choice | yes (`/System/Library/Fonts/Supplemental/Arial.ttf`, Monotype via Apple) | no | Monotype, bundled with macOS | fallback only |
 | JetBrains Mono | first mono choice | not installed as a system font; loaded by the Motion Canvas editor's stylesheet from Google Fonts (`https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700`) | no (no monospaced text in M1 scenes) | SIL OFL 1.1 (JetBrains) | the editor's stylesheet references it; the capture harness waits for it to load |
@@ -253,8 +253,9 @@ the bundled alias.
 None are checked into this repository. The only binary files are the four PNG stills under
 `docs/evidence/m1/`, which are renders of this project's own scenes (text in Helvetica Neue,
 procedural shapes). The sibling kit's 21 glyphs, reference stills and kit gallery image were
-read during inspection and were **not** copied. Milestone 2 textures, if built, must be
-procedural (seeded) or be added to this inventory with source and licence.
+read during inspection and were **not** copied. The Milestone 2-A texture (`stipple-field/1`) is
+procedural: an explicit point list computed from the seeded rng and drawn with the Canvas 2D API.
+No texture asset, image or font was added for it.
 
 ## F. Required notices, summarised
 

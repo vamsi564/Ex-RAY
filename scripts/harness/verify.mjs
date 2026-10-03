@@ -13,11 +13,14 @@ import {verifySceneFonts} from './fontGate.mjs';
 import {sha256File} from './manifest.mjs';
 import {exerciseNetworkPolicy, installNetworkPolicy} from './network.mjs';
 import {runPreflight} from './preflight.mjs';
-import {ROOT, renderScene} from './render.mjs';
+import {MUTATION_LOCK, ROOT, renderScene} from './render.mjs';
 import {startServer} from './server.mjs';
 
 const sceneName = process.argv.includes('--scene') ? process.argv[process.argv.indexOf('--scene') + 1] : 'smoke-a';
-const base = path.join(ROOT, 'output', 'harness', `verify-${Date.now()}`);
+const skipNegative = process.argv.includes('--skip-negative');
+const basePort = process.argv.includes('--port') ? Number(process.argv[process.argv.indexOf('--port') + 1]) : 9310;
+const labelA = process.argv.includes('--labels') ? process.argv[process.argv.indexOf('--labels') + 1].split(',') : ['A', 'B'];
+const base = path.join(ROOT, 'output', 'harness', `verify-${sceneName}-${Date.now()}`);
 mkdirSync(base, {recursive: true});
 const results = [];
 const step = async (name, fn) => {
@@ -51,7 +54,7 @@ const mustFail = async (name, fn, expectedText) => {
 };
 
 const FONT = path.join(ROOT, 'public/fonts/inter/InterVariable.woff2');
-const FONT_CSS = path.join(ROOT, 'src/fonts.css');
+const FONT_CSS = path.join(ROOT, 'src/fonts.ts');
 const fontHashBefore = sha256File(FONT);
 const cssBefore = readFileSync(FONT_CSS);
 
@@ -63,13 +66,13 @@ await step('preflight: puppeteer-core drives system Chrome and exports canvas PN
   return {summary: `${record.browserVersion}, puppeteer-core ${record.puppeteerCore}`, record};
 });
 
-await step('render A: fresh server and browser', async () => {
-  runA = await renderScene({sceneName, runDir: path.join(base, 'run-a')});
+await step(`render ${labelA[0]}: fresh server and browser`, async () => {
+  runA = await renderScene({sceneName, runDir: path.join(base, 'run-a'), port: basePort});
   return {summary: `${runA.manifest.frames.count} frames, ${runA.manifest.network.externalResponseCount} external responses`};
 });
 
-await step('render B: fresh server and browser', async () => {
-  runB = await renderScene({sceneName, runDir: path.join(base, 'run-b')});
+await step(`render ${labelA[1]}: fresh server and browser`, async () => {
+  runB = await renderScene({sceneName, runDir: path.join(base, 'run-b'), port: basePort});
   return {summary: `${runB.manifest.frames.count} frames, ${runB.manifest.network.externalResponseCount} external responses`};
 });
 
@@ -93,7 +96,13 @@ await step('font gate: external responses were zero and fonts verified in both r
   return {summary: `alias ExrayInter, weights ${runA.manifest.fonts.requiredWeights.join('/')}`};
 });
 
-await mustFail('negative: a missing output frame fails frame verification', async () => {
+if (skipNegative) {
+  console.log('(negative tests skipped: --skip-negative; they run with the smoke scene)');
+}
+const negative = skipNegative ? async () => {} : mustFail;
+const negativeStep = skipNegative ? async () => {} : step;
+
+await negative('negative: a missing output frame fails frame verification', async () => {
   if (!runA) throw new Error('missing frame: render A unavailable');
   const dir = path.join(base, 'neg-missing-frame');
   cpSync(runA.framesDir, dir, {recursive: true});
@@ -104,7 +113,7 @@ await mustFail('negative: a missing output frame fails frame verification', asyn
   verifyFrames(dir, expected, runA.manifest.render.settings.size);
 }, 'missing');
 
-await mustFail('negative: an extra file in the frame folder fails verification', async () => {
+await negative('negative: an extra file in the frame folder fails verification', async () => {
   if (!runA) throw new Error('extra file: render A unavailable');
   const dir = path.join(base, 'neg-extra-frame');
   cpSync(runA.framesDir, dir, {recursive: true});
@@ -113,7 +122,7 @@ await mustFail('negative: an extra file in the frame folder fails verification',
   verifyFrames(dir, {names, count: names.length}, runA.manifest.render.settings.size);
 }, 'unexpected');
 
-await mustFail('negative: a truncated frame fails verification', async () => {
+await negative('negative: a truncated frame fails verification', async () => {
   if (!runA) throw new Error('truncated: render A unavailable');
   const dir = path.join(base, 'neg-truncated-frame');
   cpSync(runA.framesDir, dir, {recursive: true});
@@ -123,41 +132,55 @@ await mustFail('negative: a truncated frame fails verification', async () => {
   verifyFrames(dir, {names, count: names.length}, runA.manifest.render.settings.size);
 }, 'IEND');
 
-await mustFail('negative: a scene asking for a non-bundled font family is rejected', async () => {
+await negative('negative: a scene asking for a non-bundled font family is rejected', async () => {
   verifySceneFonts({sans: 'Inter', mono: 'ExrayInter'}, 'ExrayInter');
 }, 'non-bundled');
 
-await mustFail('negative: missing font asset fails before any browser starts', async () => {
+// The two tests below mutate files other sessions depend on (the font asset and its
+// registration module). A lock file makes any concurrent render refuse to start.
+const lock = () => {
+  mkdirSync(path.dirname(MUTATION_LOCK), {recursive: true});
+  writeFileSync(MUTATION_LOCK, `${process.pid} ${new Date().toISOString()}\n`);
+};
+const unlock = () => {
+  if (existsSync(MUTATION_LOCK)) rmSync(MUTATION_LOCK);
+};
+
+await negative('negative: missing font asset fails before any browser starts', async () => {
   const moved = FONT + '.moved-by-verify';
+  lock();
   renameSync(FONT, moved);
   try {
-    await renderScene({sceneName, runDir: path.join(base, 'neg-missing-asset'), port: 9311});
+    await renderScene({sceneName, runDir: path.join(base, 'neg-missing-asset'), port: basePort + 1, ignoreMutationLock: true});
   } finally {
     renameSync(moved, FONT);
+    unlock();
   }
 }, 'font gate: bundled font asset missing');
 
-await step('restore check: font asset byte-identical after the negative test', async () => {
+await negativeStep('restore check: font asset byte-identical after the negative test', async () => {
   if (sha256File(FONT) !== fontHashBefore) throw new Error('font asset changed');
   return {summary: fontHashBefore.slice(0, 16)};
 });
 
-await mustFail('negative: missing @font-face registration fails in the page before export', async () => {
-  writeFileSync(FONT_CSS, '/* fonts.css emptied by verify.mjs for a negative test; restored afterwards */\n');
+await negative('negative: missing font registration (src/fonts.ts) fails in the page before export', async () => {
+  lock();
+  writeFileSync(FONT_CSS, '// fonts.ts emptied by verify.mjs for a negative test; restored afterwards\nexport {};\n');
   try {
-    await renderScene({sceneName, runDir: path.join(base, 'neg-missing-registration'), port: 9312});
+    await renderScene({sceneName, runDir: path.join(base, 'neg-missing-registration'), port: basePort + 2, ignoreMutationLock: true});
   } finally {
     writeFileSync(FONT_CSS, cssBefore);
+    unlock();
   }
 }, 'no FontFace registered');
 
-await step('restore check: fonts.css byte-identical after the negative test', async () => {
-  if (!readFileSync(FONT_CSS).equals(cssBefore)) throw new Error('fonts.css changed');
+await negativeStep('restore check: fonts.ts byte-identical after the negative test', async () => {
+  if (!readFileSync(FONT_CSS).equals(cssBefore)) throw new Error('fonts.ts changed');
   return {summary: `${cssBefore.length} bytes`};
 });
 
-await step('network blocker: deliberate external fetch is refused, local fetch succeeds (isolated page)', async () => {
-  const server = await startServer({root: ROOT, project: './src/smoke.ts', outputDir: path.join(base, 'neg-network'), port: 9313});
+await negativeStep('network blocker: deliberate external fetch is refused, local fetch succeeds (isolated page)', async () => {
+  const server = await startServer({root: ROOT, project: './src/smoke.ts', outputDir: path.join(base, 'neg-network'), port: basePort + 3});
   let browser;
   try {
     browser = await puppeteer.launch({executablePath: resolveChromePath(), headless: true, args: CHROME_ARGS});

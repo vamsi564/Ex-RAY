@@ -1,7 +1,8 @@
-import {Line, Node, Rect, makeScene2D} from '@motion-canvas/2d';
+import {Line, Node, Rect, Txt, makeScene2D} from '@motion-canvas/2d';
 import {
   all,
   createRef,
+  createSignal,
   delay,
   easeInOutCubic,
   easeInOutSine,
@@ -10,16 +11,17 @@ import {
   type Reference,
   type ThreadGenerator,
 } from '@motion-canvas/core';
-import {ArchitectureNode, ChangeIndicator, Connector, Label} from '../primitives';
-import type {PlannedIndicator, RenderPlan} from './renderPlan';
+import {ArchitectureNode, ChangeIndicator, Connector, Label, StippleField, TextRow, Traveller} from '../primitives';
+import type {PlannedIndicator, PlannedTraveller, RenderPlan} from './renderPlan';
 
 /**
  * Motion Canvas emitter: RenderPlan -> scene description.
  *
  * A mechanical translation. Every number and colour comes from the plan;
  * this file adds nothing of its own except the Motion Canvas mechanics
- * (refs, tween calls, the world/overlay split). Keeping it this thin is what
- * lets fixture changes flow to the screen without touching rendering code.
+ * (refs, tween calls, the texture/world/overlay split). Optional plan parts
+ * (texture, text rows, travellers, opacity steps, label hiding, shadows)
+ * are emitted only when present, so plans from earlier packs render as before.
  */
 export type CompiledScene = ReturnType<typeof makeScene2D>;
 
@@ -33,9 +35,26 @@ export function compileScene(plan: RenderPlan): CompiledScene {
     const connectorRefs = refMap<Line>(plan.connectors.map(c => c.id));
     const indicatorRefs = refMap<Rect>(plan.indicators.map(i => i.id));
     const labelRefs = refMap<Rect>(plan.labels.map(l => l.id));
+    const segmentRefs = refMap<Txt>(plan.textRows.flatMap(r => r.segments.map(s => s.id)));
+    const travellerRefs = refMap<Rect>(plan.travellers.map(t => t.id));
 
     const worldLabels = plan.labels.filter(l => l.space === 'world');
     const screenLabels = plan.labels.filter(l => l.space === 'screen');
+
+    if (plan.texture) {
+      view.add(<StippleField points={plan.texture.points} color={plan.texture.color} width={plan.texture.frame.width} height={plan.texture.frame.height} cache />);
+    }
+
+    // traveller position: a point along the active connector
+    const travellerState = new Map<string, {segment: ReturnType<typeof createSignal<number>>; progress: ReturnType<typeof createSignal<number>>}>();
+    for (const t of plan.travellers) {
+      travellerState.set(t.id, {segment: createSignal(0), progress: createSignal(0)});
+    }
+    const travellerPosition = (t: PlannedTraveller) => () => {
+      const state = travellerState.get(t.id)!;
+      const seg = t.segments[Math.min(state.segment(), t.segments.length - 1)];
+      return connectorRefs.get(seg.connectorId)!().getPointAtPercentage(state.progress()).position;
+    };
 
     view.add(
       <Node
@@ -77,6 +96,7 @@ export function compileScene(plan: RenderPlan): CompiledScene {
             subtitleColor={n.subtitleColor}
             opacity={0}
             scale={0.96}
+            {...(n.shadow ? {shadowColor: n.shadow.color, shadowBlur: n.shadow.blur, shadowOffset: [0, n.shadow.offsetY] as [number, number]} : {})}
           />
         ))}
         {plan.indicators.map(i => (
@@ -106,6 +126,28 @@ export function compileScene(plan: RenderPlan): CompiledScene {
             color={l.color}
             pill={l.pill}
             opacity={0}
+          />
+        ))}
+        {plan.textRows.map(r => (
+          <TextRow
+            position={[r.x, r.y]}
+            align={r.align}
+            gap={r.gap}
+            font={plan.font.sans}
+            segments={r.segments.map(s => ({text: s.text, fontSize: s.fontSize, fontWeight: s.fontWeight, color: s.color, opacity: 0, ref: segmentRefs.get(s.id)}))}
+          />
+        ))}
+        {plan.travellers.map(t => (
+          <Traveller
+            ref={travellerRefs.get(t.id)}
+            radius={t.radius}
+            fill={t.fill}
+            stroke={t.stroke}
+            lineWidth={t.lineWidth}
+            font={plan.font.sans}
+            label={t.label}
+            opacity={0}
+            position={travellerPosition(t)}
           />
         ))}
       </Node>,
@@ -143,10 +185,34 @@ export function compileScene(plan: RenderPlan): CompiledScene {
       steps.push(delay(c.revealAt, connectorRefs.get(c.id)!().end(1, c.drawDuration, easeInOutCubic)));
     }
     for (const l of plan.labels) {
-      steps.push(delay(l.revealAt, labelRefs.get(l.id)!().opacity(1, l.revealDuration, easeOutCubic)));
+      const ref = labelRefs.get(l.id)!;
+      steps.push(delay(l.revealAt, ref().opacity(1, l.revealDuration, easeOutCubic)));
+      if (l.hideAt !== undefined) {
+        steps.push(delay(l.hideAt, ref().opacity(0, l.hideDuration ?? l.revealDuration, easeInOutCubic)));
+      }
     }
     for (const i of plan.indicators) {
       steps.push(delay(i.revealAt, indicate(indicatorRefs.get(i.id)!, i)));
+    }
+    for (const r of plan.textRows) {
+      for (const s of r.segments) {
+        steps.push(delay(s.revealAt, segmentRefs.get(s.id)!().opacity(1, s.revealDuration, easeOutCubic)));
+      }
+    }
+    for (const step of plan.opacitySteps) {
+      const ref = step.targetKind === 'node' ? nodeRefs.get(step.targetId)! : connectorRefs.get(step.targetId)!;
+      steps.push(delay(step.at, ref().opacity(step.level, step.duration, easeInOutCubic)));
+    }
+    for (const t of plan.travellers) {
+      const ref = travellerRefs.get(t.id)!;
+      const state = travellerState.get(t.id)!;
+      const first = t.segments[0];
+      const last = t.segments[t.segments.length - 1];
+      steps.push(delay(first.at - t.fade, ref().opacity(1, t.fade, easeOutCubic)));
+      t.segments.forEach((seg, k) => {
+        steps.push(delay(seg.at, travel(state, k, seg.duration)));
+      });
+      steps.push(delay(last.at + last.duration, ref().opacity(0, t.fade, easeInOutCubic)));
     }
     if (plan.camera.focus) {
       const f = plan.camera.focus;
@@ -167,6 +233,12 @@ function* indicate(ref: Reference<Rect>, i: PlannedIndicator): ThreadGenerator {
   for (let k = 0; k < i.pulses; k++) {
     yield* ref().scale(i.pulseScale, i.pulseDuration / 2, easeInOutSine).to(1, i.pulseDuration / 2, easeInOutSine);
   }
+}
+
+function* travel(state: {segment: ReturnType<typeof createSignal<number>>; progress: ReturnType<typeof createSignal<number>>}, k: number, duration: number): ThreadGenerator {
+  state.segment(k);
+  state.progress(0);
+  yield* state.progress(1, duration, easeInOutSine);
 }
 
 function refMap<T>(ids: string[]): Map<string, Reference<T>> {

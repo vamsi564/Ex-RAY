@@ -4,8 +4,9 @@
 import {build} from 'esbuild';
 import path from 'node:path';
 
-export async function readPlanInfo(root, fixture) {
+export async function readPlanInfo(root, fixture, {includePlan = false} = {}) {
   const contents = `
+    const includePlan = ${includePlan ? 'true' : 'false'};
     import {planStory} from './src/exray/compiler';
     import * as fixtures from './src/exray/fixtures';
     import {fingerprint, stableStringify} from './src/exray/utils';
@@ -27,6 +28,9 @@ export async function readPlanInfo(root, fixture) {
       planBytes: stableStringify(plan).length,
       decisions: plan.decisions,
       warnings: plan.warnings,
+      texture: plan.texture ? {algorithm: plan.texture.algorithm, envelope: plan.texture.envelope, envelopeSource: plan.texture.envelopeSource, resolved: plan.texture.resolved, pointCount: plan.texture.points.length} : undefined,
+      phases: plan.timeline.phases,
+      plan: includePlan ? plan : undefined,
     };
   `;
   const result = await build({

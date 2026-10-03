@@ -1,0 +1,131 @@
+{
+  "pairs": [
+    {
+      "scene": "editorial-1",
+      "expectedFrames": 361,
+      "actual": {
+        "run1": 361,
+        "run2": 361
+      },
+      "matchingHashes": 361,
+      "frameMismatches": 0,
+      "stableFieldDiffs": [],
+      "ok": true
+    },
+    {
+      "scene": "editorial-2",
+      "expectedFrames": 361,
+      "actual": {
+        "run1": 361,
+        "run2": 361
+      },
+      "matchingHashes": 361,
+      "frameMismatches": 0,
+      "stableFieldDiffs": [],
+      "ok": true
+    }
+  ],
+  "variants": {
+    "semanticIdentical": true,
+    "allowedDifferences": [
+      "seed",
+      "variant",
+      "texture",
+      "decisions[element=texture]"
+    ],
+    "textureDiffers": true,
+    "framesDifferingBetweenVariants": {
+      "count": 361,
+      "differing": 361,
+      "identical": 0,
+      "firstDiffering": [
+        "000000.png",
+        "000001.png",
+        "000002.png"
+      ]
+    },
+    "revealFramePixelDiff": {
+      "frame": 225,
+      "width": 1920,
+      "height": 1080,
+      "differingPixels": 30253,
+      "maxChannelDelta": 45,
+      "box": [
+        22,
+        22,
+        1897,
+        1057
+      ],
+      "outFile": "comparison-diff-f0225.png"
+    }
+  },
+  "smoke": {
+    "summary": [
+      {
+        "name": "preflight: puppeteer-core drives system Chrome and exports canvas PNG",
+        "status": "PASS"
+      },
+      {
+        "name": "render A: fresh server and browser",
+        "status": "PASS"
+      },
+      {
+        "name": "render B: fresh server and browser",
+        "status": "PASS"
+      },
+      {
+        "name": "compare A and B: stable manifest fields and every frame hash",
+        "status": "PASS"
+      },
+      {
+        "name": "font gate: external responses were zero and fonts verified in both runs",
+        "status": "PASS"
+      },
+      {
+        "name": "negative: a missing output frame fails frame verification",
+        "status": "PASS"
+      },
+      {
+        "name": "negative: an extra file in the frame folder fails verification",
+        "status": "PASS"
+      },
+      {
+        "name": "negative: a truncated frame fails verification",
+        "status": "PASS"
+      },
+      {
+        "name": "negative: a scene asking for a non-bundled font family is rejected",
+        "status": "PASS"
+      },
+      {
+        "name": "negative: missing font asset fails before any browser starts",
+        "status": "PASS"
+      },
+      {
+        "name": "restore check: font asset byte-identical after the negative test",
+        "status": "PASS"
+      },
+      {
+        "name": "negative: missing font registration (src/fonts.ts) fails in the page before export",
+        "status": "PASS"
+      },
+      {
+        "name": "restore check: fonts.ts byte-identical after the negative test",
+        "status": "PASS"
+      },
+      {
+        "name": "network blocker: deliberate external fetch is refused, local fetch succeeds (isolated page)",
+        "status": "PASS"
+      }
+    ],
+    "ok": true,
+    "againstM12Evidence": {
+      "frames": 211,
+      "identical": 211,
+      "browserThen": "Chrome/154.0.8037.97",
+      "browserNow": "Chrome/154.0.8037.97",
+      "toolsEqual": true,
+      "platformEqual": true
+    }
+  }
+}

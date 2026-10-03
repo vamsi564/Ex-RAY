@@ -4,3 +4,6 @@ export * from './sampleRender';
 export * from './smokeEvidence';
 export * from './smokeStory';
 export * from './smokeRender';
+export * from './editorialEvidence';
+export * from './editorialStory';
+export * from './editorialRender';

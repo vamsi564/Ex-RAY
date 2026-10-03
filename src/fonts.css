@@ -1,13 +1,26 @@
 /*
- * Bundled fonts for the Ex-RAY render path. The alias "ExrayInter" points only at the
- * locally served Inter 4.1 variable font (public/fonts/inter, SIL OFL 1.1). Style packs
- * that must render reproducibly reference the alias, never "Inter" or a system fallback,
- * so a missing font registration cannot be papered over by substitution.
+ * Keep the bundled alias "ExrayInter" in use by the document itself. The face is
+ * registered from its bytes by src/fonts.ts (see there for why); these off-screen
+ * pseudo-elements, one per required weight, keep the face referenced by layout
+ * for the whole session so Chrome's font caches never drop it mid-export.
  */
-@font-face {
+html::before,
+html::after,
+body::before {
+  content: 'ExrayInter keep-alive';
+  position: fixed;
+  left: -9999px;
+  top: -9999px;
   font-family: 'ExrayInter';
-  src: url('/fonts/inter/InterVariable.woff2') format('woff2');
-  font-weight: 100 900;
-  font-style: normal;
-  font-display: block;
+  opacity: 0;
+  pointer-events: none;
+}
+html::before {
+  font-weight: 400;
+}
+html::after {
+  font-weight: 600;
+}
+body::before {
+  font-weight: 700;
 }

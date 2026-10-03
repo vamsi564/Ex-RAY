@@ -43,6 +43,8 @@ export interface LabelElement {
   role: LabelRole;
   /** Element id this label belongs to (annotations only). */
   attachTo?: string;
+  /** Phase id a caption belongs to (captions only). */
+  phase?: string;
 }
 
 export interface ChangeIndicatorElement {
@@ -55,6 +57,10 @@ export interface ChangeIndicatorElement {
   text: string;
   /** Optional one-line explanation shown with the indicator. */
   detail?: string;
+  /** The attribute that changed and its values, when the evidence states them. */
+  attribute?: string;
+  before?: string;
+  after?: string;
 }
 
 export type SceneElement = NodeElement | ConnectorElement | LabelElement | ChangeIndicatorElement;
@@ -78,12 +84,35 @@ export interface SceneTransitions {
   exit: SceneTransition;
 }
 
+export type PhaseIntent = 'establish' | 'follow' | 'reveal-change' | 'return-to-context';
+
+/**
+ * One phase of a scene's timeline, in semantic terms: what it is for, how long
+ * it lasts, which elements it brings in. No timing offsets, no pixels.
+ */
+export interface ScenePhase {
+  id: string;
+  intent: PhaseIntent;
+  /** Seconds. */
+  duration: number;
+  /** Id of the caption label element that states this phase. */
+  captionId: string;
+  focus: string[];
+  reveals: {nodes: string[]; connectors: string[]; indicators: string[]};
+  /** `follow` only: connector ids in travel order (a single directed chain). */
+  path?: string[];
+  /** `follow` only: label for what travels. */
+  flowLabel?: string;
+}
+
 export interface SceneSpec {
   id: string;
   type: SceneType;
-  /** Seconds, total, including transitions. */
+  /** Seconds, total, including transitions. Equals the sum of phase durations. */
   duration: number;
   camera: SceneCamera;
   elements: SceneElement[];
+  /** At least one phase. A single-phase scene behaves as in Milestone 1. */
+  phases: ScenePhase[];
   transitions: SceneTransitions;
 }

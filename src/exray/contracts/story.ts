@@ -9,10 +9,15 @@
 export type Audience = 'engineer' | 'architect' | 'consultant' | 'executive';
 
 /**
- * What a beat is for. The scene builder maps each intent to a scene type.
- * This milestone implements `reveal-change` only.
+ * What a beat is for. Beats that share a `scene` key become phases of one
+ * composition; the scene builder validates what each intent needs:
+ *   establish          - show the included structure
+ *   follow             - one illustrated flow travels the included relationships (a chain)
+ *   reveal-change      - call out the included changes
+ *   return-to-context  - settle: everything visible, changed elements clear
+ * `synthesize` is reserved and not supported.
  */
-export type BeatIntent = 'establish' | 'reveal-change' | 'synthesize';
+export type BeatIntent = 'establish' | 'follow' | 'reveal-change' | 'return-to-context' | 'synthesize';
 
 export interface BeatSelection {
   /** Entity ids to show, in narrative order. */
@@ -34,6 +39,13 @@ export interface StoryBeat {
   emphasis?: 'low' | 'normal' | 'high';
   /** Seconds. */
   targetDuration: number;
+  /**
+   * Consecutive beats with the same key are phases of one scene (one stable
+   * composition). Absent: the beat is a scene of its own.
+   */
+  scene?: string;
+  /** For `follow` beats: what travels along the relationships, in the viewer's words. */
+  flow?: {label: string};
 }
 
 export interface StorySpec {

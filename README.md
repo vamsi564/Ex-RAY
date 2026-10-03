@@ -50,6 +50,9 @@ Rules that keep the layers honest:
 | `npm run preflight` | can puppeteer-core drive the system Chrome and export PNG? Prints path, version, flags |
 | `npm run render -- smoke-a` | render one registered scene headlessly into `output/harness/<run>/` with a manifest |
 | `npm run verify:render` | preflight, two fresh renders, frame-by-frame comparison, negative tests (missing frame, missing font asset, missing font registration, network blocker) |
+| `node scripts/harness/verify.mjs --scene editorial-1 --skip-negative --port 9320` | pair verification of another registered scene (negative tests stay with smoke-a) |
+| `node scripts/harness/compareVariants.mjs --a editorial-1 --b editorial-2 --manifest-a ... --manifest-b ...` | semantic projection equality across variants, texture difference, frame-hash difference |
+| `node scripts/harness/reviewBundle.mjs --out docs/evidence/<m> --a1 ... --a2 ... --b1 ... --b2 ...` | keyframes, labelled sheets, A/B comparison and pixel diff, manifests, summaries, README and review ZIP from finished run folders |
 
 ## Render verification harness (`scripts/harness/`)
 
@@ -60,17 +63,40 @@ Repository-local, written against the public puppeteer-core API and Motion Canva
   (`button#render`, isolated in `editorAdapter.mjs`).
 - Network: Chrome request interception on the capture page aborts every non-local request
   before it leaves the browser (cache off, service workers bypassed). Not an OS firewall.
-- Fonts: `neutral@1` uses only the alias `ExrayInter`, registered by `src/fonts.css` from the
-  bundled Inter 4.1 (`public/fonts/inter`, OFL 1.1). The gate verifies the asset hash on disk and
-  the loaded FontFace entries (400/600/700) in the page before export; a missing asset or a
-  missing registration is a hard error.
+- Fonts: `neutral@1` and `editorial-light@1` use only the alias `ExrayInter`, registered from the
+  bundled Inter 4.1 bytes by `src/fonts.ts` (`public/fonts/inter`, OFL 1.1) and kept in use by
+  `src/fonts.css`. The gate verifies the asset hash on disk, the loaded FontFace entries
+  (400/600/700), a canvas text-metrics signature before and after the export, and a 100 ms
+  in-export trace; a missing asset, a missing registration or any mid-render substitution is a
+  hard error.
 - Frames: native PNG image-sequence export. Expected IDs derive from the explicit range in
   `src/smoke.meta` and the exporter convention: `from = ceil(range[0]*fps)`,
   `to = min(duration*fps, ceil(range[1]*fps))` inclusive, files `<frame padded to 6>.png`.
   Every expected frame must exist, be a complete 1920x1080 PNG, and nothing extra may be present.
+- Run verifications one at a time. The negative tests of `verify:render` temporarily rename the
+  font asset and empty `src/fonts.ts`; a concurrent render would see a hot update and a missing
+  font. A lock file (`output/harness/.font-mutation.lock`) makes `render.mjs` refuse to start
+  while those tests run.
 - Manifest per run: fixture and plan fingerprints, seed, git HEAD plus dirty flag, a source digest
   of the working tree (excluding output and evidence), lockfile hash, font hashes, browser and
   tool versions, OS, render settings, frame-ID range and every frame's SHA-256.
+
+## Phased stories and the editorial treatment (M2-A)
+
+- Beats that share a `scene` key become the phases of one scene: `establish`, `follow`
+  (one traveller along a single directed chain of relationships), `reveal-change`
+  (ring, MODIFIED badge and an attribute `before -> after` row) and `return-to-context`
+  (unchanged elements settle to a context level; no closing fade). A beat without a key is
+  a scene of its own, exactly as in Milestone 1.
+- `editorial-light@1` (`src/exray/style/packs/editorialLight.ts`): warm near-white, near-black
+  type at 34 px node titles, slate structure, one indigo change accent, fixed camera, no
+  shadows, semantic jitter set to zero, and a `stipple-field/1` texture with two envelopes
+  (`open`, `peripheral`) mapped explicitly from variants `1` and `2`.
+- The texture is planned once per plan as an explicit point list in `RenderPlan.texture`
+  (algorithm id, envelope, resolved parameters, decisions) from the `texture` rng fork; the
+  `StippleField` primitive only draws that list and is cached by Motion Canvas.
+- Registered scenes: `editorial-1`, `editorial-2` (projects `src/editorial-1.ts`,
+  `src/editorial-2.ts`). Preview: `npm start`, then open `http://localhost:9000/editorial-1`.
 
 ## Changing the film
 
@@ -88,7 +114,9 @@ Nothing under `src/exray/compiler`, `src/exray/primitives` or `src/scenes` needs
 - Single-row flow layout; the planner compresses the node gap to the style minimum and then reports overflow.
 - Change indicators target nodes only; relationship changes are a later milestone.
 - No author attribution overlay; add it as a screen-space label when wanted.
-- `stone-light@1` still names system fonts; only `neutral@1` is gated for reproducible rendering.
+- `stone-light@1` still names system fonts; `neutral@1` and `editorial-light@1` use the bundled alias only.
+- The `node.shadowColor/shadowBlur/shadowOffsetY` fields of the Milestone 1 packs are not forwarded to the node primitive (it keeps its built-in shadow); packs that need an explicit shadow use the optional `node.shadow`. Left as is so baseline renders stay byte-identical.
+- Texture variants are judged at 1920x1080; at half size the stipple is faint by design.
 - The harness renders one registered scene at a time (`scripts/harness/scenes.mjs`).
 
 ## Provenance

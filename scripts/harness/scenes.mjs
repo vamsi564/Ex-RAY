@@ -7,6 +7,16 @@ export const SCENES = {
     meta: 'src/smoke.meta',
     fixture: {bundle: 'smokeEvidence', story: 'smokeStory', render: 'smokeRenderA'},
   },
+  'editorial-1': {
+    project: './src/editorial-1.ts',
+    meta: 'src/editorial-1.meta',
+    fixture: {bundle: 'editorialEvidence', story: 'editorialStory', render: 'editorialRender1'},
+  },
+  'editorial-2': {
+    project: './src/editorial-2.ts',
+    meta: 'src/editorial-2.meta',
+    fixture: {bundle: 'editorialEvidence', story: 'editorialStory', render: 'editorialRender2'},
+  },
 };
 
 /** Render settings the harness insists on; the meta file must match exactly. */

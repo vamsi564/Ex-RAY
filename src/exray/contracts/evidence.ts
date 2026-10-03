@@ -61,6 +61,8 @@ export interface EvidenceChange {
   state: ChangeState;
   /** One sentence, in business terms. */
   summary: string;
+  /** The configuration attribute or property that changed, e.g. "validationMode". */
+  attribute?: string;
   before?: string;
   after?: string;
   source?: EvidenceSource;

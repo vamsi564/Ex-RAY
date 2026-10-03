@@ -1,0 +1,174 @@
+{
+  "scenes": {
+    "a": "editorial-1",
+    "b": "editorial-2"
+  },
+  "allowedDifferences": [
+    "seed",
+    "variant",
+    "texture",
+    "decisions[element=texture]"
+  ],
+  "semanticIdentical": true,
+  "semanticProjectionBytes": 7701,
+  "seeds": {
+    "a": 3812560375,
+    "b": 3829337994
+  },
+  "planFingerprints": {
+    "a": "4d60fa9b",
+    "b": "e98b7aeb"
+  },
+  "fixtureFingerprints": {
+    "a": "aecaa79c",
+    "b": "8a0d667e"
+  },
+  "texture": {
+    "a": {
+      "algorithm": "stipple-field/1",
+      "envelope": "open",
+      "envelopeSource": "variant-map",
+      "resolved": {
+        "requestedCount": 1150,
+        "count": 1150,
+        "radius": [
+          1.14,
+          1.49
+        ],
+        "alpha": [
+          0.065,
+          0.071
+        ],
+        "distribution": "uniform",
+        "margin": 24
+      },
+      "pointCount": 1150
+    },
+    "b": {
+      "algorithm": "stipple-field/1",
+      "envelope": "peripheral",
+      "envelopeSource": "variant-map",
+      "resolved": {
+        "requestedCount": 1734,
+        "count": 1734,
+        "radius": [
+          1.41,
+          1.68
+        ],
+        "alpha": [
+          0.07,
+          0.09
+        ],
+        "distribution": "peripheral",
+        "clear": {
+          "rx": 640,
+          "ry": 300
+        },
+        "edgeBias": 1.6,
+        "margin": 24
+      },
+      "pointCount": 1734
+    },
+    "differs": true
+  },
+  "textureDecisions": {
+    "a": [
+      {
+        "element": "texture",
+        "decision": "envelope",
+        "value": {
+          "name": "open",
+          "source": "variant-map"
+        },
+        "stream": "root/story-editorial-validation-change--main/texture"
+      },
+      {
+        "element": "texture",
+        "decision": "texture-count",
+        "value": 1150,
+        "stream": "root/story-editorial-validation-change--main/texture/params:open"
+      },
+      {
+        "element": "texture",
+        "decision": "texture-radius",
+        "value": [
+          1.14,
+          1.49
+        ],
+        "stream": "root/story-editorial-validation-change--main/texture/params:open"
+      },
+      {
+        "element": "texture",
+        "decision": "texture-alpha",
+        "value": [
+          0.065,
+          0.071
+        ],
+        "stream": "root/story-editorial-validation-change--main/texture/params:open"
+      },
+      {
+        "element": "texture",
+        "decision": "texture-points",
+        "value": {
+          "count": 1150,
+          "attempts": 1150
+        },
+        "stream": "root/story-editorial-validation-change--main/texture/points:open"
+      }
+    ],
+    "b": [
+      {
+        "element": "texture",
+        "decision": "envelope",
+        "value": {
+          "name": "peripheral",
+          "source": "variant-map"
+        },
+        "stream": "root/story-editorial-validation-change--main/texture"
+      },
+      {
+        "element": "texture",
+        "decision": "texture-count",
+        "value": 1734,
+        "stream": "root/story-editorial-validation-change--main/texture/params:peripheral"
+      },
+      {
+        "element": "texture",
+        "decision": "texture-radius",
+        "value": [
+          1.41,
+          1.68
+        ],
+        "stream": "root/story-editorial-validation-change--main/texture/params:peripheral"
+      },
+      {
+        "element": "texture",
+        "decision": "texture-alpha",
+        "value": [
+          0.07,
+          0.09
+        ],
+        "stream": "root/story-editorial-validation-change--main/texture/params:peripheral"
+      },
+      {
+        "element": "texture",
+        "decision": "texture-points",
+        "value": {
+          "count": 1734,
+          "attempts": 10467
+        },
+        "stream": "root/story-editorial-validation-change--main/texture/points:peripheral"
+      }
+    ]
+  },
+  "frames": {
+    "count": 361,
+    "differing": 361,
+    "identical": 0,
+    "firstDiffering": [
+      "000000.png",
+      "000001.png",
+      "000002.png"
+    ]
+  }
+}

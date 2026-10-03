@@ -39,6 +39,18 @@ export function verifySceneFonts(planFonts, alias) {
 }
 
 export async function verifyFontsInPage(page, {alias, weights, timeoutMs = 15_000}) {
+  // the face is registered asynchronously from its bytes; give it the timeout to appear
+  const deadline = Date.now() + timeoutMs;
+  let registered = 0;
+  while (Date.now() < deadline) {
+    registered = await page.evaluate(family => {
+      let n = 0;
+      document.fonts.forEach(f => { if (f.family.replace(/^["']|["']$/g, '') === family) n++; });
+      return n;
+    }, alias);
+    if (registered > 0) break;
+    await new Promise(r => setTimeout(r, 250));
+  }
   const result = await page.evaluate(
     async (family, wanted, timeout) => {
       const faces = [];
@@ -79,4 +91,48 @@ export async function verifyFontsInPage(page, {alias, weights, timeoutMs = 15_00
     throw new Error(`font gate: ${result.reason}${result.registered ? ` (registered: ${JSON.stringify(result.registered)})` : ''}`);
   }
   return result;
+}
+
+/**
+ * Canvas text-metrics signature: the measured width of a neutral sample in the
+ * alias versus the generic fallback, per weight. Taken before and after the
+ * export, it must (a) differ from the fallback, proving the alias is in effect
+ * on the canvas, and (b) be identical afterwards, proving no substitution
+ * happened mid-render. FontFace status alone cannot see an evicted face.
+ */
+export async function fontSignature(page, {alias, weights}) {
+  return page.evaluate(
+    (family, wanted) => {
+      const c = document.createElement('canvas');
+      const ctx = c.getContext('2d');
+      const sample = 'Sphinx of black quartz, judge my vow 0123456789';
+      const out = {};
+      for (const w of wanted) {
+        ctx.font = `${w} 40px "${family}"`;
+        const alias = ctx.measureText(sample).width;
+        ctx.font = `${w} 40px sans-serif`;
+        const fallback = ctx.measureText(sample).width;
+        out[w] = {alias: Math.round(alias * 1000) / 1000, fallback: Math.round(fallback * 1000) / 1000};
+      }
+      return out;
+    },
+    alias,
+    weights,
+  );
+}
+
+export function assertSignatureInEffect(signature, alias) {
+  for (const [w, s] of Object.entries(signature)) {
+    if (s.alias === s.fallback) {
+      throw new Error(`font gate: "${alias}" weight ${w} measures exactly like the generic fallback (${s.alias}); the alias is not in effect on the canvas`);
+    }
+  }
+}
+
+export function assertSignatureUnchanged(before, after, alias) {
+  for (const w of Object.keys(before)) {
+    if (!after[w] || before[w].alias !== after[w].alias) {
+      throw new Error(`font gate: "${alias}" weight ${w} metrics changed during the export (${before[w].alias} -> ${after[w]?.alias}); text was substituted mid-render`);
+    }
+  }
 }
