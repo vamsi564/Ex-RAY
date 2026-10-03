@@ -1,0 +1,152 @@
+{
+  "schema": "exray-verify-summary/1",
+  "scene": "smoke-a",
+  "base": "/Users/vamc/Documents/EX-RAY/output/harness/verify-1791067329030",
+  "results": [
+    {
+      "name": "preflight: puppeteer-core drives system Chrome and exports canvas PNG",
+      "status": "PASS",
+      "ms": 353,
+      "detail": {
+        "summary": "Chrome/154.0.8037.97, puppeteer-core 23.11.1",
+        "record": {
+          "puppeteerCore": "23.11.1",
+          "browserVersion": "Chrome/154.0.8037.97",
+          "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/154.0.0.0 Safari/537.36",
+          "executablePath": "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+          "args": [
+            "--disable-gpu",
+            "--no-first-run",
+            "--no-default-browser-check",
+            "--disable-background-networking",
+            "--disable-component-update",
+            "--disable-default-apps",
+            "--disable-extensions",
+            "--disable-sync",
+            "--font-render-hinting=none",
+            "--hide-scrollbars",
+            "--mute-audio"
+          ],
+          "canvasPngExport": true,
+          "launchMs": 315
+        }
+      }
+    },
+    {
+      "name": "render A: fresh server and browser",
+      "status": "PASS",
+      "ms": 4397,
+      "detail": {
+        "summary": "211 frames, 0 external responses"
+      }
+    },
+    {
+      "name": "render B: fresh server and browser",
+      "status": "PASS",
+      "ms": 4363,
+      "detail": {
+        "summary": "211 frames, 0 external responses"
+      }
+    },
+    {
+      "name": "compare A and B: stable manifest fields and every frame hash",
+      "status": "PASS",
+      "ms": 0,
+      "detail": {
+        "summary": "211/211 frames identical, 0 field diffs",
+        "cmp": {
+          "ok": true,
+          "fieldDiffs": [],
+          "frameCount": 211,
+          "matchingFrames": 211,
+          "frameMismatches": []
+        }
+      }
+    },
+    {
+      "name": "font gate: external responses were zero and fonts verified in both runs",
+      "status": "PASS",
+      "ms": 0,
+      "detail": {
+        "summary": "alias ExrayInter, weights 400/600/700"
+      }
+    },
+    {
+      "name": "negative: a missing output frame fails frame verification",
+      "status": "PASS",
+      "ms": 33,
+      "detail": {
+        "summary": "rejected: frames: 1 missing (first: 000105.png)"
+      }
+    },
+    {
+      "name": "negative: an extra file in the frame folder fails verification",
+      "status": "PASS",
+      "ms": 32,
+      "detail": {
+        "summary": "rejected: frames: 1 unexpected files (first: 999999.png)"
+      }
+    },
+    {
+      "name": "negative: a truncated frame fails verification",
+      "status": "PASS",
+      "ms": 32,
+      "detail": {
+        "summary": "rejected: frames: 000000.png: missing IEND chunk (truncated file)"
+      }
+    },
+    {
+      "name": "negative: a scene asking for a non-bundled font family is rejected",
+      "status": "PASS",
+      "ms": 0,
+      "detail": {
+        "summary": "rejected: font gate: scene asks for non-bundled font families: sans=Inter (expected \"ExrayInter\")"
+      }
+    },
+    {
+      "name": "negative: missing font asset fails before any browser starts",
+      "status": "PASS",
+      "ms": 0,
+      "detail": {
+        "summary": "rejected: font gate: bundled font asset missing: public/fonts/inter/InterVariable.woff2"
+      }
+    },
+    {
+      "name": "restore check: font asset byte-identical after the negative test",
+      "status": "PASS",
+      "ms": 0,
+      "detail": {
+        "summary": "693b77d4f32ee9b8"
+      }
+    },
+    {
+      "name": "negative: missing @font-face registration fails in the page before export",
+      "status": "PASS",
+      "ms": 804,
+      "detail": {
+        "summary": "rejected: font gate: no FontFace registered for \"ExrayInter\" (registered: [])"
+      }
+    },
+    {
+      "name": "restore check: fonts.css byte-identical after the negative test",
+      "status": "PASS",
+      "ms": 0,
+      "detail": {
+        "summary": "524 bytes"
+      }
+    },
+    {
+      "name": "network blocker: deliberate external fetch is refused, local fetch succeeds (isolated page)",
+      "status": "PASS",
+      "ms": 377,
+      "detail": {
+        "summary": "external {\"reached\":false,\"error\":\"TypeError: Failed to fetch\"}, local status 200"
+      }
+    }
+  ],
+  "ok": true,
+  "runs": {
+    "a": "/Users/vamc/Documents/EX-RAY/output/harness/verify-1791067329030/run-a/manifest.json",
+    "b": "/Users/vamc/Documents/EX-RAY/output/harness/verify-1791067329030/run-b/manifest.json"
+  }
+}

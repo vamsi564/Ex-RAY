@@ -140,3 +140,21 @@ docs/evidence/m1/variant-B-f0150-change.png
 5. Keep this file and THIRD_PARTY_INVENTORY.md current: every future copied or adapted
    item, dependency, font or asset gets a row in the same change (rule now in CLAUDE.md).
 6. Continue to use fictional, ILLUSTRATIVE-marked fixtures until items 1 to 4 are settled.
+
+## 8. Milestone 1.2 additions (2026-10-03)
+
+Rows for material introduced by the render verification harness. Earlier sections are unchanged.
+
+| Item in EX-RAY | Category | From | Known owner / author | Licence / permission known | Uncertainties |
+|---|---|---|---|---|---|
+| `scripts/harness/*.mjs` (preflight, browser policy, server, network policy, font gate, PNG reader, frame rules, editor adapter, render, compare, verify, manifest) | NEW | written against the public puppeteer-core API and the Motion Canvas documentation, plus inspection of this project's own installed `@motion-canvas/core` and `@motion-canvas/vite-plugin` sources (MIT) to document the exporter convention | this repository | n/a | the sibling skill's harness was not consulted or copied in M1.2. For completeness: parts of it were read during Milestone 1 to operate it, as recorded in section 3. The editor selector `button#render` was observed in the running editor UI. |
+| `public/fonts/inter/InterVariable.woff2`, `LICENSE.txt`, `fonts.lock.json` | COPIED third-party asset | official Inter 4.1 release zip (`https://github.com/rsms/inter/releases/download/v4.1/Inter-4.1.zip`, sha256 9883fdd4a49d4fb66bd8177ba6625ef9a64aa45899767dde3d36aa425756b11e); woff2 sha256 693b77d4f32ee9b8bfc995589b5fad5e99adf2832738661f5402f9978429a8e3 | The Inter Project Authors (Rasmus Andersson) | SIL OFL 1.1, licence text bundled | none significant; reserved font name rules apply if the font is modified |
+| `src/fonts.css` | NEW | standard `@font-face` declaration | this repository | n/a | none |
+| `src/exray/style/packs/neutral.ts` (`neutral@1`) | NEW | values chosen fresh for this pack; not derived from stone-light or sibling material | this repository | n/a | none |
+| `src/exray/fixtures/smoke*.ts`, `src/scenes/smoke-a.tsx`, `src/smoke.ts`, `src/smoke.meta` | NEW fiction | invented in session | this repository | n/a | fictional "Intake Service" / "Ledger Store"; marked ILLUSTRATIVE |
+| `docs/evidence/m1-2/*` (manifests, summary, two stills) | NEW outputs | rendered by this repository's harness with bundled Inter | this repository | see THIRD_PARTY_INVENTORY.md D | none beyond the open items in section 6 |
+| `esbuild` 0.18.20, `puppeteer-core` 23.11.1 | third-party dependencies | npm registry | esbuild (evanw); The Chromium Authors | MIT; Apache-2.0 | see THIRD_PARTY_INVENTORY.md |
+
+Status of section 6 items after M1.2: item 4 (build-time dependence on the sibling harness) is
+resolved for the render path; item 5 (fonts) is resolved for `neutral@1` and preserved as-is for
+`stone-light@1`. Items 1, 2, 3, 6 and 7 are unchanged.

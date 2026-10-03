@@ -1,0 +1,16 @@
+{
+  "family": "Inter",
+  "alias": "ExrayInter",
+  "version": "4.1",
+  "source": "https://github.com/rsms/inter/releases/download/v4.1/Inter-4.1.zip",
+  "sourceSha256": "9883fdd4a49d4fb66bd8177ba6625ef9a64aa45899767dde3d36aa425756b11e",
+  "licence": "SIL Open Font License 1.1 (LICENSE.txt alongside)",
+  "files": {
+    "InterVariable.woff2": {
+      "sha256": "693b77d4f32ee9b8bfc995589b5fad5e99adf2832738661f5402f9978429a8e3",
+      "bytes": 352240,
+      "weightRange": [100, 900],
+      "style": "normal"
+    }
+  }
+}

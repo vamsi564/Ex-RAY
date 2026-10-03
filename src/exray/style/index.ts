@@ -1,10 +1,12 @@
 import type {StylePack} from './stylePack';
 import {stoneLightV1} from './packs/stoneLight';
+import {neutralV1} from './packs/neutral';
 
 export type {StylePack, CategoryStyle, ChangeStyle} from './stylePack';
 export {stoneLightV1} from './packs/stoneLight';
+export {neutralV1} from './packs/neutral';
 
-const PACKS: ReadonlyArray<StylePack> = [stoneLightV1];
+const PACKS: ReadonlyArray<StylePack> = [stoneLightV1, neutralV1];
 
 /** Resolves a style pack by name and version; unknown packs are an error, not a fallback. */
 export function getStylePack(name: string, version: string): StylePack {

@@ -47,6 +47,30 @@ Rules that keep the layers honest:
 | `npm test` | determinism, variant, fixture-change, guard and no-randomness tests (Node test runner, bundled with esbuild from Vite's dependencies) |
 | `npm run build` | `tsc && vite build` |
 | `npm run check` | typecheck + tests |
+| `npm run preflight` | can puppeteer-core drive the system Chrome and export PNG? Prints path, version, flags |
+| `npm run render -- smoke-a` | render one registered scene headlessly into `output/harness/<run>/` with a manifest |
+| `npm run verify:render` | preflight, two fresh renders, frame-by-frame comparison, negative tests (missing frame, missing font asset, missing font registration, network blocker) |
+
+## Render verification harness (`scripts/harness/`)
+
+Repository-local, written against the public puppeteer-core API and Motion Canvas's own exporter:
+
+- Opens the Motion Canvas editor for the `src/smoke.ts` project in headless system Chrome
+  (`--disable-gpu`, device scale 1, fresh profile) and clicks its render control
+  (`button#render`, isolated in `editorAdapter.mjs`).
+- Network: Chrome request interception on the capture page aborts every non-local request
+  before it leaves the browser (cache off, service workers bypassed). Not an OS firewall.
+- Fonts: `neutral@1` uses only the alias `ExrayInter`, registered by `src/fonts.css` from the
+  bundled Inter 4.1 (`public/fonts/inter`, OFL 1.1). The gate verifies the asset hash on disk and
+  the loaded FontFace entries (400/600/700) in the page before export; a missing asset or a
+  missing registration is a hard error.
+- Frames: native PNG image-sequence export. Expected IDs derive from the explicit range in
+  `src/smoke.meta` and the exporter convention: `from = ceil(range[0]*fps)`,
+  `to = min(duration*fps, ceil(range[1]*fps))` inclusive, files `<frame padded to 6>.png`.
+  Every expected frame must exist, be a complete 1920x1080 PNG, and nothing extra may be present.
+- Manifest per run: fixture and plan fingerprints, seed, git HEAD plus dirty flag, a source digest
+  of the working tree (excluding output and evidence), lockfile hash, font hashes, browser and
+  tool versions, OS, render settings, frame-ID range and every frame's SHA-256.
 
 ## Changing the film
 
@@ -64,6 +88,8 @@ Nothing under `src/exray/compiler`, `src/exray/primitives` or `src/scenes` needs
 - Single-row flow layout; the planner compresses the node gap to the style minimum and then reports overflow.
 - Change indicators target nodes only; relationship changes are a later milestone.
 - No author attribution overlay; add it as a screen-space label when wanted.
+- `stone-light@1` still names system fonts; only `neutral@1` is gated for reproducible rendering.
+- The harness renders one registered scene at a time (`scripts/harness/scenes.mjs`).
 
 ## Provenance
 

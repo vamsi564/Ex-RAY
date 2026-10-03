@@ -1,0 +1,13 @@
+/*
+ * Bundled fonts for the Ex-RAY render path. The alias "ExrayInter" points only at the
+ * locally served Inter 4.1 variable font (public/fonts/inter, SIL OFL 1.1). Style packs
+ * that must render reproducibly reference the alias, never "Inter" or a system fallback,
+ * so a missing font registration cannot be papered over by substitution.
+ */
+@font-face {
+  font-family: 'ExrayInter';
+  src: url('/fonts/inter/InterVariable.woff2') format('woff2');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: block;
+}
