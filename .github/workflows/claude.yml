@@ -27,6 +27,11 @@ jobs:
         with:
           fetch-depth: 0
 
+      # Give Claude a reproducible verification baseline without widening its
+      # Bash permissions. This also keeps npm install traffic outside the agent loop.
+      - name: Install dependencies
+        run: npm ci
+
       - uses: anthropics/claude-code-action@v1
         with:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
