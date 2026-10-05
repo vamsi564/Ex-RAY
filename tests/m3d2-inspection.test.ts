@@ -41,6 +41,24 @@ test('states match divergence membership', () => {
   assert.throws(() => buildInspectionViewModel(runScenario().reference.snapshot, runScenario().observed.snapshot, d, [{factKind: 'entity', factId: 'N-200'}]));
 });
 
+test('supplied snapshots must match the divergence refs by snapshotId and fingerprint', () => {
+  const s = runScenario();
+  const subjects = [{factKind: 'entity' as const, factId: 'N-100'}];
+  // same snapshotId, different graph bytes
+  const tamper = (snap: typeof s.observed.snapshot) => {
+    const c = structuredClone(snap);
+    c.entities.find((e) => e.id === 'N-200')!.name = 'Different name, same snapshotId';
+    return c;
+  };
+  const obsT = tamper(s.observed.snapshot);
+  assert.equal(obsT.metadata.snapshotId, s.observed.snapshot.metadata.snapshotId);
+  assert.throws(() => buildInspectionViewModel(s.reference.snapshot, obsT, s.divergence, subjects), /fingerprint/);
+  const refT = tamper(s.reference.snapshot);
+  assert.throws(() => buildInspectionViewModel(refT, s.observed.snapshot, s.divergence, subjects), /fingerprint/);
+  // matching input still passes
+  assert.doesNotThrow(() => buildInspectionViewModel(s.reference.snapshot, s.observed.snapshot, s.divergence, subjects));
+});
+
 test('modified view carries both sides in stable order with exact changedFields', () => {
   const {divergence: d, viewModel: vm} = runScenario();
   const v = view(vm, 'N-100');

@@ -6,7 +6,7 @@
 // divergence payload, and any disagreement throws. Nothing here infers rename,
 // cause, impact, risk, severity, confidence or ownership. Not an EvidenceBundle.
 import type {CanonicalDivergence} from '../../../src/exray/divergence';
-import {normalizeSnapshot, type CanonicalSnapshot, type SourceRef} from '../../../src/exray/model';
+import {normalizeSnapshot, snapshotFingerprint, type CanonicalSnapshot, type SourceRef} from '../../../src/exray/model';
 import {PROVENANCE_SCHEMA, traceDivergenceFact, type ProvenanceFactKind, type ProvenanceTrace} from '../../../src/exray/provenance';
 import {stableStringify} from '../../../src/exray/utils';
 
@@ -149,8 +149,11 @@ export function buildInspectionViewModel(
 ): InspectionViewModel {
   const ref = normalizeSnapshot(reference);
   const obs = normalizeSnapshot(observed);
-  if (ref.metadata.snapshotId !== divergence.reference.snapshotId || obs.metadata.snapshotId !== divergence.observed.snapshotId) {
-    throw new Error('snapshots do not match the divergence refs');
+  // Identity is snapshotId AND the deterministic fingerprint of the normalized graph.
+  const matches = (s: CanonicalSnapshot, r: SnapshotIdentity): boolean =>
+    s.metadata.snapshotId === r.snapshotId && snapshotFingerprint(s) === r.fingerprint;
+  if (!matches(ref, divergence.reference) || !matches(obs, divergence.observed)) {
+    throw new Error('snapshots do not match the divergence refs (snapshotId and fingerprint)');
   }
 
   // Quiet context: union of both snapshots' facts, observed preferred.
