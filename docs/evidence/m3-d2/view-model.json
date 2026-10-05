@@ -1,0 +1,255 @@
+{
+  "divergenceSchema": "exray-canonical-divergence@1",
+  "observed": {
+    "fingerprint": "fa86e971",
+    "snapshotId": "m3d2-observed"
+  },
+  "provenanceSchema": "exray-provenance-trace@1",
+  "reference": {
+    "fingerprint": "4d0e4a33",
+    "snapshotId": "m3d2-reference"
+  },
+  "views": [
+    {
+      "changedFields": [
+        "name",
+        "attributes"
+      ],
+      "context": {
+        "edges": [
+          {
+            "from": "N-100",
+            "id": "L-1",
+            "kind": "calls",
+            "to": "N-200"
+          },
+          {
+            "from": "N-200",
+            "id": "L-2",
+            "kind": "writes",
+            "to": "N-300"
+          }
+        ],
+        "nodes": [
+          {
+            "id": "N-100",
+            "name": "Intake Gateway"
+          },
+          {
+            "id": "N-200",
+            "name": "Validation Runtime"
+          },
+          {
+            "id": "N-300",
+            "name": "Ledger Store"
+          },
+          {
+            "id": "N-400",
+            "name": "Audit Store"
+          }
+        ]
+      },
+      "factId": "N-100",
+      "factKind": "entity",
+      "kind": "service",
+      "label": "Intake Gateway",
+      "sides": [
+        {
+          "anchors": [
+            {
+              "nativeId": "N-100",
+              "nativeType": "SVC",
+              "sourceId": "fictional-native-source"
+            }
+          ],
+          "present": true,
+          "side": "reference",
+          "snapshot": {
+            "fingerprint": "4d0e4a33",
+            "snapshotId": "m3d2-reference"
+          },
+          "values": [
+            {
+              "field": "name",
+              "observed": "Intake Gateway",
+              "reference": "Intake Service"
+            },
+            {
+              "field": "attributes",
+              "observed": "{\"replicas\":3,\"tier\":\"edge\"}",
+              "reference": "{\"replicas\":2,\"tier\":\"edge\"}"
+            }
+          ]
+        },
+        {
+          "anchors": [
+            {
+              "nativeId": "N-100",
+              "nativeType": "SVC",
+              "sourceId": "fictional-native-source"
+            }
+          ],
+          "present": true,
+          "side": "observed",
+          "snapshot": {
+            "fingerprint": "fa86e971",
+            "snapshotId": "m3d2-observed"
+          },
+          "values": [
+            {
+              "field": "name",
+              "observed": "Intake Gateway",
+              "reference": "Intake Service"
+            },
+            {
+              "field": "attributes",
+              "observed": "{\"replicas\":3,\"tier\":\"edge\"}",
+              "reference": "{\"replicas\":2,\"tier\":\"edge\"}"
+            }
+          ]
+        }
+      ],
+      "state": "modified"
+    },
+    {
+      "changedFields": [],
+      "context": {
+        "edges": [
+          {
+            "from": "N-100",
+            "id": "L-1",
+            "kind": "calls",
+            "to": "N-200"
+          },
+          {
+            "from": "N-200",
+            "id": "L-2",
+            "kind": "writes",
+            "to": "N-300"
+          }
+        ],
+        "nodes": [
+          {
+            "id": "N-100",
+            "name": "Intake Gateway"
+          },
+          {
+            "id": "N-200",
+            "name": "Validation Runtime"
+          },
+          {
+            "id": "N-300",
+            "name": "Ledger Store"
+          },
+          {
+            "id": "N-400",
+            "name": "Audit Store"
+          }
+        ]
+      },
+      "factId": "N-400",
+      "factKind": "entity",
+      "kind": "datastore",
+      "label": "Audit Store",
+      "sides": [
+        {
+          "anchors": [],
+          "present": false,
+          "side": "reference",
+          "snapshot": {
+            "fingerprint": "4d0e4a33",
+            "snapshotId": "m3d2-reference"
+          },
+          "values": []
+        },
+        {
+          "anchors": [
+            {
+              "nativeId": "N-400",
+              "nativeType": "DST",
+              "sourceId": "fictional-native-source"
+            }
+          ],
+          "present": true,
+          "side": "observed",
+          "snapshot": {
+            "fingerprint": "fa86e971",
+            "snapshotId": "m3d2-observed"
+          },
+          "values": []
+        }
+      ],
+      "state": "observedOnly"
+    },
+    {
+      "changedFields": [],
+      "context": {
+        "edges": [
+          {
+            "from": "N-100",
+            "id": "L-1",
+            "kind": "calls",
+            "to": "N-200"
+          },
+          {
+            "from": "N-200",
+            "id": "L-2",
+            "kind": "writes",
+            "to": "N-300"
+          }
+        ],
+        "nodes": [
+          {
+            "id": "N-100",
+            "name": "Intake Gateway"
+          },
+          {
+            "id": "N-200",
+            "name": "Validation Runtime"
+          },
+          {
+            "id": "N-300",
+            "name": "Ledger Store"
+          },
+          {
+            "id": "N-400",
+            "name": "Audit Store"
+          }
+        ]
+      },
+      "factId": "L-1",
+      "factKind": "relationship",
+      "kind": "calls",
+      "label": "N-100 → N-200",
+      "sides": [
+        {
+          "anchors": [
+            {
+              "nativeId": "L-1",
+              "nativeType": "INV",
+              "sourceId": "fictional-native-source"
+            }
+          ],
+          "present": true,
+          "side": "reference",
+          "snapshot": {
+            "fingerprint": "4d0e4a33",
+            "snapshotId": "m3d2-reference"
+          },
+          "values": []
+        },
+        {
+          "anchors": [],
+          "present": false,
+          "side": "observed",
+          "snapshot": {
+            "fingerprint": "fa86e971",
+            "snapshotId": "m3d2-observed"
+          },
+          "values": []
+        }
+      ],
+      "state": "absentFromObserved"
+    }
+  ]
+}

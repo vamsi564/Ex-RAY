@@ -1,0 +1,90 @@
+{
+  "entities": {
+    "absentFromObserved": [],
+    "modified": [
+      {
+        "after": {
+          "attributes": {
+            "replicas": 3,
+            "tier": "edge"
+          },
+          "description": "Accepts incoming requests",
+          "id": "N-100",
+          "kind": "service",
+          "name": "Intake Gateway",
+          "sources": [
+            {
+              "nativeId": "N-100",
+              "nativeType": "SVC",
+              "sourceId": "fictional-native-source"
+            }
+          ]
+        },
+        "before": {
+          "attributes": {
+            "replicas": 2,
+            "tier": "edge"
+          },
+          "description": "Accepts incoming requests",
+          "id": "N-100",
+          "kind": "service",
+          "name": "Intake Service",
+          "sources": [
+            {
+              "nativeId": "N-100",
+              "nativeType": "SVC",
+              "sourceId": "fictional-native-source"
+            }
+          ]
+        },
+        "changedFields": [
+          "name",
+          "attributes"
+        ],
+        "id": "N-100"
+      }
+    ],
+    "observedOnly": [
+      {
+        "id": "N-400",
+        "kind": "datastore",
+        "name": "Audit Store",
+        "sources": [
+          {
+            "nativeId": "N-400",
+            "nativeType": "DST",
+            "sourceId": "fictional-native-source"
+          }
+        ]
+      }
+    ]
+  },
+  "observed": {
+    "fingerprint": "fa86e971",
+    "snapshotId": "m3d2-observed"
+  },
+  "reference": {
+    "fingerprint": "4d0e4a33",
+    "snapshotId": "m3d2-reference"
+  },
+  "relationships": {
+    "absentFromObserved": [
+      {
+        "from": "N-100",
+        "id": "L-1",
+        "kind": "calls",
+        "sources": [
+          {
+            "nativeId": "L-1",
+            "nativeType": "INV",
+            "sourceId": "fictional-native-source"
+          }
+        ],
+        "to": "N-200"
+      }
+    ],
+    "modified": [],
+    "observedOnly": []
+  },
+  "schema": "exray-canonical-divergence@1"
+}
