@@ -42,12 +42,17 @@ from `diffSnapshots` ([D-19](DECISIONS.md)); evidence in
 rename/identity resolution, impact/risk, customer divergence UX and any
 production/customer-facing change visualization are future.
 
-M3-D1 (current slice, pending review): deterministic provenance trace contract
+M3-D1 complete and accepted: deterministic provenance trace contract
 `exray-provenance-trace@1` in `src/exray/provenance/` ([D-20](DECISIONS.md)), linking a
 canonical entity/relationship, or a diff/divergence fact, to the source refs it already
 carries; evidence in [docs/evidence/m3-d1](../evidence/m3-d1/README.md). Provenance-only
-change classification, identity resolution, raw source rows, impact/risk and any
-provenance visualization are future.
+change classification, identity resolution, raw source rows and impact/risk are future.
+
+M3-D2 (current slice, pending review): diagnostic provenance-aware change inspection
+driven by the real `divergeSnapshots` and `traceDivergenceFact` output, in the "Ex-RAY
+original, grounded" grammar ([D-21](DECISIONS.md)); evidence in
+[docs/evidence/m3-d2](../evidence/m3-d2/README.md). Production/customer-facing
+provenance UI and raw source-row retrieval are future.
 
 ## Recommended sequence
 

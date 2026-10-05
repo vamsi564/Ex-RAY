@@ -1,0 +1,129 @@
+{
+  "milestone": "M3-D2",
+  "kind": "diagnostic review artifact (not customer-facing UI)",
+  "evidenceClass": "ILLUSTRATIVE / PROTOTYPE FICTION",
+  "source": {
+    "adapter": "fictionalAdapter via executeAdapter",
+    "fixture": "fictionalNativeInputFixture + bounded edit set (scripts/diagnostics/m3d2/build.ts)"
+  },
+  "divergence": {
+    "schema": "exray-canonical-divergence@1",
+    "file": "divergence.json",
+    "sha256": "8cc39ed02d83b650364f7d898fd8eefcdb4433689c7964968740e93108054603"
+  },
+  "provenance": {
+    "schema": "exray-provenance-trace@1"
+  },
+  "snapshots": {
+    "reference": {
+      "snapshotId": "m3d2-reference",
+      "fingerprint": "4d0e4a33"
+    },
+    "observed": {
+      "snapshotId": "m3d2-observed",
+      "fingerprint": "fa86e971"
+    }
+  },
+  "subjects": [
+    {
+      "factKind": "entity",
+      "factId": "N-100",
+      "state": "modified",
+      "changedFields": [
+        "name",
+        "attributes"
+      ],
+      "evidenceSides": [
+        "reference",
+        "observed"
+      ]
+    },
+    {
+      "factKind": "entity",
+      "factId": "N-400",
+      "state": "observedOnly",
+      "changedFields": [],
+      "evidenceSides": [
+        "observed"
+      ]
+    },
+    {
+      "factKind": "relationship",
+      "factId": "L-1",
+      "state": "absentFromObserved",
+      "changedFields": [],
+      "evidenceSides": [
+        "reference"
+      ]
+    }
+  ],
+  "viewModel": {
+    "file": "view-model.json",
+    "sha256": "9b81b5254c06d350d63e9151baf3cfca5804fd40e0bcff9cdec5eee6e75617ac"
+  },
+  "font": {
+    "alias": "ExrayInter",
+    "version": "4.1",
+    "files": {
+      "InterVariable.woff2": {
+        "sha256": "693b77d4f32ee9b8bfc995589b5fad5e99adf2832738661f5402f9978429a8e3",
+        "bytes": 352240
+      }
+    }
+  },
+  "renderer": {
+    "chromeVersion": "Chrome/154.0.8037.57",
+    "args": [
+      "--disable-gpu",
+      "--no-first-run",
+      "--no-default-browser-check",
+      "--disable-background-networking",
+      "--disable-component-update",
+      "--disable-default-apps",
+      "--disable-extensions",
+      "--disable-sync",
+      "--font-render-hinting=none",
+      "--hide-scrollbars",
+      "--mute-audio"
+    ],
+    "blockedExternalRequests": 0
+  },
+  "stills": {
+    "modified-entity": {
+      "file": "m3-d2-modified-entity.png",
+      "width": 1920,
+      "height": 1080,
+      "bytes": 155360,
+      "sha256": "7a93d65fd34b40ae57856925af6b7a838a3b0ba3bba2965273875ee958c43675",
+      "renderedTwiceIdentical": true,
+      "htmlSha256": "cb06f191fbbdd9f068d175278e611bbda1802c037eb73d94bcc7ef01cc3a4707"
+    },
+    "observed-only-entity": {
+      "file": "m3-d2-observed-only-entity.png",
+      "width": 1920,
+      "height": 1080,
+      "bytes": 154685,
+      "sha256": "deb45b164d2ef77a619dbd0bf3eb5cbc31cbb84915c9c4542ac38219e930640e",
+      "renderedTwiceIdentical": true,
+      "htmlSha256": "06f2a055987eeca9e557aa5e3b1855f62174bdfbf098efa5f8cd44944375fa07"
+    },
+    "absent-relationship": {
+      "file": "m3-d2-absent-relationship.png",
+      "width": 1920,
+      "height": 1080,
+      "bytes": 154662,
+      "sha256": "a54e068327db6d4efbbf15d0f2a8340da56ad9ff29a7a6d6e7e5528269cec68a",
+      "renderedTwiceIdentical": true,
+      "htmlSha256": "69ebdbeea5d289dd9df8bb513f3ed4d088e4aa5f263d2e204322df74548efa12"
+    },
+    "comparison": {
+      "file": "m3-d2-comparison.png",
+      "width": 1920,
+      "height": 1080,
+      "bytes": 159219,
+      "sha256": "f4ab1f053772e455d58e734ca947833e81100165718b902a51a68c2f60394fa3",
+      "renderedTwiceIdentical": true,
+      "htmlSha256": "f1ee8749c03c0a54968a808bb5de9220a3291462efa05bf16c6335f20166fa74"
+    }
+  }
+}
