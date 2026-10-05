@@ -127,6 +127,7 @@ EvidenceBundle -> StorySpec -> SceneSpec -> RenderPlan -> Motion Canvas scene
 | utils | `src/exray/utils/` | nothing |
 | contracts | `src/exray/contracts/` | utils, grammar |
 | model | `src/exray/model/` | utils |
+| adapters | `src/exray/adapters/` | model, utils |
 | grammar | `src/exray/grammar/` | nothing |
 | style | `src/exray/style/` | contracts, grammar |
 | primitives | `src/exray/primitives/` | Motion Canvas, utils |
