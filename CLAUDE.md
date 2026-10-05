@@ -27,11 +27,12 @@ Normal workflow:
 
 ```
 ChatGPT defines one bounded work item
--> Claude implements on a branch / PR
--> Claude verifies and reports
--> ChatGPT reviews
--> Claude corrects if required
--> ChatGPT accepts and advances
+-> Claude implements and verifies on a dedicated branch
+-> Claude pushes the verified branch and reports; no final PR unless the work item says otherwise
+-> ChatGPT reviews the branch and evidence
+-> Claude corrects the same bounded work item if required
+-> ChatGPT opens and merges the final PR only after acceptance
+-> ChatGPT advances to the next bounded work item
 -> optional founder checkpoint
 ```
 
@@ -90,8 +91,10 @@ Do not artificially ration turns or stop early merely to preserve allowance.
 - Stop and report rather than guess when: the repository state differs from
   what the work item expects; the change needs a new dependency; evidence for
   a claim is missing; a request would blur the layer boundaries below.
-- Product code should normally arrive through a feature branch and pull request,
-  not as an unreviewed direct commit to `main`.
+- Product code must arrive through a dedicated feature branch, never as an
+  unreviewed direct commit to `main`. Prefer branch-first review: Claude pushes
+  a verified branch, ChatGPT reviews/corrects it, and the final PR is opened
+  only after the branch is accepted unless a work item explicitly says otherwise.
 
 ## Acceptance and founder review
 
@@ -212,8 +215,10 @@ patent-safe or legally cleared.
 
 ## Git
 
-- Work only from the authorized issue / milestone and normally use a dedicated
-  branch and pull request.
+- Work only from the authorized issue / milestone and use a dedicated branch.
+  Push the verified branch and report it. The final PR is normally opened only
+  after ChatGPT's branch review, unless the work item explicitly authorizes an
+  earlier PR.
 - Commit only after the authorized scope has been implemented and verified.
   One logical commit per approved milestone whenever practical.
 - Inspect the entire diff before committing. Build and test first.
