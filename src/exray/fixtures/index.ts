@@ -7,3 +7,4 @@ export * from './smokeRender';
 export * from './editorialEvidence';
 export * from './editorialStory';
 export * from './editorialRender';
+export * from './canonicalSnapshot';

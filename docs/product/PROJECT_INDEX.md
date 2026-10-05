@@ -3,7 +3,8 @@
 Entry point. This file navigates; it does not specify the product.
 
 **Current baseline:** M2-A complete and accepted (`editorial-light@1`, deterministic
-stipple variants, render harness, M2-A evidence). Governance milestone: EX-RAY-GOV-001.
+stipple variants, render harness, M2-A evidence). Governance milestone: EX-RAY-GOV-001. M3-A complete: canonical snapshot
+contract, normalization and fingerprint (`src/exray/model/`); ingestion is still future.
 
 ## Who owns which truth
 
