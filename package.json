@@ -15,7 +15,8 @@
     "verify:render": "node scripts/harness/verify.mjs",
     "inspect:m3-b2": "node scripts/diagnostics/m3b2/generate.mjs",
     "evidence:m3-c1": "node scripts/diagnostics/m3c1/generate.mjs",
-    "evidence:m3-c2": "node scripts/diagnostics/m3c2/generate.mjs"
+    "evidence:m3-c2": "node scripts/diagnostics/m3c2/generate.mjs",
+    "evidence:m3-c3": "node scripts/diagnostics/m3c3/generate.mjs"
   },
   "dependencies": {
     "@motion-canvas/2d": "^3.17.2",
