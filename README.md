@@ -1,15 +1,27 @@
 # Ex-RAY Visual Compiler
 
-Deterministic pipeline from evidence to a Motion Canvas render:
+Two deterministic layers. The upstream data spine is implemented and accepted through
+M3-D2 and is independent of any narrative or rendering code:
+
+```
+source adapter -> CanonicalSnapshot -> diff -> divergence -> provenance
+```
+
+It is not yet wired into the pipeline below (nothing translates a diff, divergence or
+trace into an `EvidenceBundle`). Not implemented: live capture, web UI, AI, risk scoring,
+rename detection, persistence, upgrade collision, production customer workflows.
+
+The narrative/render pipeline, from evidence to a Motion Canvas render:
 
 ```
 EvidenceBundle  ->  StorySpec  ->  SceneSpec  ->  RenderPlan  ->  Motion Canvas scene  ->  frames
  (business facts)  (narrative)   (visual intent)  (pixels, pure)   (mechanical emit)
 ```
 
-Milestone 1 is a vertical slice: static fixtures, one scene type
+The render side began as a vertical slice (Milestone 1): static fixtures, one scene type
 (`architecture-change`), four primitives, a seeded decision engine, and tests.
-No LLM, no ServiceNow API, no database, no agent framework.
+No LLM, no ServiceNow API, no database, no agent framework. Diagnostic inspection
+harnesses for the spine (M3-C2, M3-D2; not production UI) live in `scripts/diagnostics/`.
 
 ## Layout
 
@@ -18,9 +30,11 @@ No LLM, no ServiceNow API, no database, no agent framework.
 | `src/exray/utils/` | deterministic seed engine, hashing, stable JSON | nothing |
 | `src/exray/contracts/` | `EvidenceBundle`, `StorySpec`, `SceneSpec`, `RenderSpec` | utils |
 | `src/exray/model/` | vendor-neutral `CanonicalSnapshot`, normalization, fingerprint (upstream of `EvidenceBundle`) | utils |
-| `src/exray/diff/` | vendor-neutral deterministic `CanonicalSnapshot` diff (M3-C1): added/removed/modified by canonical id | model, utils |
 | `src/exray/adapters/` | pure source-adapter boundary: adapter contract, shared executor, one fictional adapter (capture/I/O is future and lives outside) | model, utils |
-| `src/exray/adapters/servicenow/` | source-specific sublayer of adapters (M3-B1): offline, caller-supplied `sys_db_object` + `sys_dictionary` rows -> canonical graph draft; no transport; fixture is prototype fiction | model, utils |
+| `src/exray/adapters/servicenow/` | source-specific sublayer of adapters (M3-B1): offline, caller-supplied `sys_db_object` + `sys_dictionary` rows -> canonical graph draft; no transport; fixture is prototype fiction | model, adapters (parent types), utils |
+| `src/exray/diff/` | vendor-neutral deterministic `CanonicalSnapshot` diff (M3-C1, `exray-canonical-diff@1`): added/removed/modified by canonical id; no rename detection | model, utils |
+| `src/exray/divergence/` | reference-vs-observed divergence (M3-C3, `exray-canonical-divergence@1`), derived mechanically from `diffSnapshots` | model, diff |
+| `src/exray/provenance/` | provenance trace (M3-D1, `exray-provenance-trace@1`): links a fact to the source refs it already carries; evidence linkage, not causality | model, diff, divergence |
 | `src/exray/style/` | versioned style packs (`stone-light@1`) | contracts |
 | `src/exray/primitives/` | `ArchitectureNode`, `Connector`, `Label`, `ChangeIndicator` (structured props only) | Motion Canvas |
 | `src/exray/compiler/` | `sceneBuilder` (story -> scenes), `renderPlan` (scenes -> plans, pure), `sceneCompiler` (plans -> Motion Canvas) | all of the above |

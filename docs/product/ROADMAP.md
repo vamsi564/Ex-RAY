@@ -48,11 +48,18 @@ canonical entity/relationship, or a diff/divergence fact, to the source refs it 
 carries; evidence in [docs/evidence/m3-d1](../evidence/m3-d1/README.md). Provenance-only
 change classification, identity resolution, raw source rows and impact/risk are future.
 
-M3-D2 (current slice, pending review): diagnostic provenance-aware change inspection
+M3-D2 complete and accepted: diagnostic provenance-aware change inspection
 driven by the real `divergeSnapshots` and `traceDivergenceFact` output, in the "Ex-RAY
 original, grounded" grammar ([D-21](DECISIONS.md)); evidence in
 [docs/evidence/m3-d2](../evidence/m3-d2/README.md). Production/customer-facing
 provenance UI and raw source-row retrieval are future.
+
+GOV-002 complete: README.md and CLAUDE.md architecture maps synchronized with the
+accepted code through M3-D2 (docs only).
+
+**Next recommended product step: basic web application / product shell** (sequence
+step 5). Still future and not implemented; not authorized until ChatGPT defines the
+work item.
 
 ## Recommended sequence
 
@@ -62,9 +69,9 @@ Visual narrative foundation: complete (baseline above).
 |---|---|---|
 | 1 | Canonical model (M3-A contract/normalization done) | Source-neutral enterprise system model/graph. |
 | 2 | Bounded ingestion/discovery (M3-B adapter boundary done; capture/discovery next) | ServiceNow first ([D-11](DECISIONS.md)), limited scope. |
-| 3 | Diff/divergence engine | Deterministic N -> N+1 and reference-vs-customer. |
-| 4 | Evidence/provenance experience | Make evidence visible to the viewer. |
-| 5 | Basic web app | Product shell. |
+| 3 | Diff/divergence engine (M3-C1/C3 done) | Deterministic N -> N+1 and reference-vs-customer. |
+| 4 | Evidence/provenance experience (M3-D1 trace, M3-D2 diagnostic inspection done) | Make evidence visible to the viewer. |
+| 5 | Basic web app (next recommended; not started) | Product shell. |
 | 6 | BYOAI gateway | Provider-agnostic, optional. |
 | 7 | End-to-end narrative | Evidence to rendered story. |
 | 8 | Hardening/pilot | Only after the above. |

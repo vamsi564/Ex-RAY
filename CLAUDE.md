@@ -114,8 +114,13 @@ later without reconstructing the implementation.
 ## Architecture: the layers and what they may know
 
 ```
-source adapter (future) -> CanonicalSnapshot -> diff engine (future) -> EvidenceBundle
+source adapter -> CanonicalSnapshot -> diff -> divergence -> provenance
 ```
+
+The spine above is implemented and accepted through M3-D2. It is upstream of,
+and not yet wired into, the narrative/render pipeline below: no code today
+translates a diff, divergence or provenance trace into an `EvidenceBundle`.
+Live capture, persistence and any product UI are future.
 
 ```
 EvidenceBundle -> StorySpec -> SceneSpec -> RenderPlan -> Motion Canvas scene
@@ -125,11 +130,13 @@ EvidenceBundle -> StorySpec -> SceneSpec -> RenderPlan -> Motion Canvas scene
 | Layer | Path | May import |
 |---|---|---|
 | utils | `src/exray/utils/` | nothing |
-| contracts | `src/exray/contracts/` | utils, grammar |
+| contracts | `src/exray/contracts/` | utils |
 | model | `src/exray/model/` | utils |
-| adapters | `src/exray/adapters/` | model, utils |
-| grammar | `src/exray/grammar/` | nothing |
-| style | `src/exray/style/` | contracts, grammar |
+| adapters | `src/exray/adapters/` (incl. `servicenow/`) | model, utils |
+| diff | `src/exray/diff/` | model, utils |
+| divergence | `src/exray/divergence/` | model, diff |
+| provenance | `src/exray/provenance/` | model, diff, divergence |
+| style | `src/exray/style/` | contracts |
 | primitives | `src/exray/primitives/` | Motion Canvas, utils |
 | compiler | `src/exray/compiler/` | all of the above |
 | fixtures | `src/exray/fixtures/` | contracts, model |
@@ -141,7 +148,7 @@ EvidenceBundle -> StorySpec -> SceneSpec -> RenderPlan -> Motion Canvas scene
   downstream or a pixel upstream.
 - `SceneSpec` carries no coordinates, colours, fonts or Motion Canvas objects.
 - Primitives receive structured props only. No product, customer or domain
-  names inside `src/exray/primitives/` or `src/exray/grammar/`.
+  names inside `src/exray/primitives/`.
 - `src/scenes/` files are thin bridges; architecture data never lives there.
 - Aesthetic constants live in a versioned style pack under `src/exray/style/`,
   not scattered through compiler or primitive code.
