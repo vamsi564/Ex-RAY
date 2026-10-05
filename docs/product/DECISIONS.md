@@ -1,0 +1,30 @@
+# Decisions
+
+Owns durable and open decisions. Only already-approved decisions are listed as decided.
+Sources: [CLAUDE.md](../../CLAUDE.md) and issue EX-RAY-GOV-001 ("GOV-001").
+
+## Decided
+
+| Id | Decision | Date | Source |
+|---|---|---|---|
+| D-01 | Pipeline is `EvidenceBundle -> StorySpec -> SceneSpec -> RenderPlan -> Motion Canvas`, with strict layer boundaries. | 2026-10-03 (M1) | CLAUDE.md |
+| D-02 | Rendering is deterministic: seeded `Rng`, no platform randomness; style changes are new style-pack versions. | 2026-10-03 | CLAUDE.md |
+| D-03 | `editorial-light@1`, stipple variants, render harness and M2-A evidence are accepted. | 2026-10-05 | GOV-001 |
+| D-04 | Ex-RAY is vendor-neutral; vendor presentation is a profile/skin only. | 2026-10-05 | GOV-001 |
+| D-05 | The deterministic core is AI-provider independent; AI is optional via a BYOAI layer. | 2026-10-05 | GOV-001 |
+| D-06 | Initial intelligence sequence: release evolution, customer divergence, upgrade collision. | 2026-10-05 | GOV-001 |
+| D-07 | The MVP stays narrow (see REQUIREMENTS.md); the old broad M2 wishlist is not reopened. | 2026-10-05 | GOV-001 |
+| D-08 | This private repository is the product source of truth. | 2026-10-05 | GOV-001 |
+| D-09 | Routine decisions are delegated to ChatGPT; founder escalation conditions are in CLAUDE.md. | 2026-10-05 | CLAUDE.md |
+| D-10 | Provenance documents are engineering inventories, never legal clearance. | 2026-10-03 | CLAUDE.md |
+
+## Open
+
+| Id | Question |
+|---|---|
+| O-01 | Which bounded platform/source is first? |
+| O-02 | Canonical model representation and storage. |
+| O-03 | Web application stack. |
+| O-04 | BYOAI gateway scope and supported providers. |
+| O-05 | Detailed personas and the first target customer. |
+| O-06 | Licensing, IP ownership and publication posture (founder decision). |
