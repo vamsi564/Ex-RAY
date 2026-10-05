@@ -15,6 +15,11 @@ M3-A complete (current slice): canonical model contract, deterministic normaliza
 fingerprint in `src/exray/model/` ([D-13](DECISIONS.md)). Ingestion, diffing and storage
 are still future.
 
+M3-B1: first bounded ServiceNow schema ingestion slice in `src/exray/adapters/servicenow/`
+([D-14](DECISIONS.md)): offline, caller-supplied `sys_db_object` + `sys_dictionary` rows ->
+`CanonicalSnapshot`. Live transport/API/authentication, reference-field semantics and
+broader discovery remain future.
+
 ## Recommended sequence
 
 Visual narrative foundation: complete (baseline above).

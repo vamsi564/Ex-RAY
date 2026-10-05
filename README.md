@@ -18,6 +18,7 @@ No LLM, no ServiceNow API, no database, no agent framework.
 | `src/exray/utils/` | deterministic seed engine, hashing, stable JSON | nothing |
 | `src/exray/contracts/` | `EvidenceBundle`, `StorySpec`, `SceneSpec`, `RenderSpec` | utils |
 | `src/exray/model/` | vendor-neutral `CanonicalSnapshot`, normalization, fingerprint (upstream of `EvidenceBundle`; adapters and diffing are future) | utils |
+| `src/exray/adapters/servicenow/` | M3-B1 offline ServiceNow schema adapter: caller-supplied `sys_db_object` + `sys_dictionary` rows -> `CanonicalSnapshot` (no transport; fixture is prototype fiction) | model, utils |
 | `src/exray/style/` | versioned style packs (`stone-light@1`) | contracts |
 | `src/exray/primitives/` | `ArchitectureNode`, `Connector`, `Label`, `ChangeIndicator` (structured props only) | Motion Canvas |
 | `src/exray/compiler/` | `sceneBuilder` (story -> scenes), `renderPlan` (scenes -> plans, pure), `sceneCompiler` (plans -> Motion Canvas) | all of the above |
