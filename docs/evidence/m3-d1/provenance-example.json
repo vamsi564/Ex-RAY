@@ -1,0 +1,180 @@
+{
+  "diffAddedRelationship": {
+    "comparison": {
+      "source": "diff",
+      "state": "added"
+    },
+    "evidence": [
+      {
+        "role": "after",
+        "snapshot": {
+          "fingerprint": "e4c8e50e",
+          "snapshotId": "m3d1-observed"
+        },
+        "sources": [
+          {
+            "nativeId": "L-3",
+            "nativeType": "PUT",
+            "sourceId": "fictional-native-source"
+          }
+        ]
+      }
+    ],
+    "fact": {
+      "factKind": "relationship",
+      "id": "L-3",
+      "kind": "writes"
+    },
+    "schema": "exray-provenance-trace@1"
+  },
+  "divergenceAbsentRelationship": {
+    "comparison": {
+      "source": "divergence",
+      "state": "absentFromObserved"
+    },
+    "evidence": [
+      {
+        "role": "reference",
+        "snapshot": {
+          "fingerprint": "eb7e28f7",
+          "snapshotId": "m3d1-reference"
+        },
+        "sources": [
+          {
+            "nativeId": "L-1",
+            "nativeType": "INV",
+            "sourceId": "fictional-native-source"
+          }
+        ]
+      }
+    ],
+    "fact": {
+      "factKind": "relationship",
+      "id": "L-1",
+      "kind": "calls"
+    },
+    "schema": "exray-provenance-trace@1"
+  },
+  "divergenceModifiedEntity": {
+    "comparison": {
+      "changedFields": [
+        "name",
+        "attributes"
+      ],
+      "source": "divergence",
+      "state": "modified"
+    },
+    "evidence": [
+      {
+        "role": "reference",
+        "snapshot": {
+          "fingerprint": "eb7e28f7",
+          "snapshotId": "m3d1-reference"
+        },
+        "sources": [
+          {
+            "nativeId": "N-100",
+            "nativeType": "SVC",
+            "sourceId": "fictional-native-source"
+          }
+        ]
+      },
+      {
+        "role": "observed",
+        "snapshot": {
+          "fingerprint": "e4c8e50e",
+          "snapshotId": "m3d1-observed"
+        },
+        "sources": [
+          {
+            "nativeId": "N-100",
+            "nativeType": "SVC",
+            "sourceId": "fictional-native-source"
+          }
+        ]
+      }
+    ],
+    "fact": {
+      "factKind": "entity",
+      "id": "N-100",
+      "kind": "service"
+    },
+    "schema": "exray-provenance-trace@1"
+  },
+  "divergenceObservedOnlyEntity": {
+    "comparison": {
+      "source": "divergence",
+      "state": "observedOnly"
+    },
+    "evidence": [
+      {
+        "role": "observed",
+        "snapshot": {
+          "fingerprint": "e4c8e50e",
+          "snapshotId": "m3d1-observed"
+        },
+        "sources": [
+          {
+            "nativeId": "N-400",
+            "nativeType": "DST",
+            "sourceId": "fictional-native-source"
+          }
+        ]
+      }
+    ],
+    "fact": {
+      "factKind": "entity",
+      "id": "N-400",
+      "kind": "datastore"
+    },
+    "schema": "exray-provenance-trace@1"
+  },
+  "snapshotEntity": {
+    "evidence": [
+      {
+        "role": "snapshot",
+        "snapshot": {
+          "fingerprint": "eb7e28f7",
+          "snapshotId": "m3d1-reference"
+        },
+        "sources": [
+          {
+            "nativeId": "N-200",
+            "nativeType": "RTM",
+            "sourceId": "fictional-native-source"
+          }
+        ]
+      }
+    ],
+    "fact": {
+      "factKind": "entity",
+      "id": "N-200",
+      "kind": "runtime"
+    },
+    "schema": "exray-provenance-trace@1"
+  },
+  "snapshotRelationship": {
+    "evidence": [
+      {
+        "role": "snapshot",
+        "snapshot": {
+          "fingerprint": "eb7e28f7",
+          "snapshotId": "m3d1-reference"
+        },
+        "sources": [
+          {
+            "nativeId": "L-2",
+            "nativeType": "PUT",
+            "sourceId": "fictional-native-source"
+          }
+        ]
+      }
+    ],
+    "fact": {
+      "factKind": "relationship",
+      "id": "L-2",
+      "kind": "writes"
+    },
+    "schema": "exray-provenance-trace@1"
+  }
+}

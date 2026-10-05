@@ -35,12 +35,19 @@ M3-C2 complete and accepted: diagnostic change inspection driven by the real
 `diffSnapshots` output, rendered in the "Ex-RAY original, grounded" grammar
 ([D-18](DECISIONS.md)); evidence in [docs/evidence/m3-c2](../evidence/m3-c2/README.md).
 
-M3-C3 (current slice, pending review): deterministic reference-vs-observed divergence
+M3-C3 complete and accepted: deterministic reference-vs-observed divergence
 contract `exray-canonical-divergence@1` in `src/exray/divergence/`, derived mechanically
 from `diffSnapshots` ([D-19](DECISIONS.md)); evidence in
 [docs/evidence/m3-c3](../evidence/m3-c3/README.md). Provenance-only classification,
 rename/identity resolution, impact/risk, customer divergence UX and any
 production/customer-facing change visualization are future.
+
+M3-D1 (current slice, pending review): deterministic provenance trace contract
+`exray-provenance-trace@1` in `src/exray/provenance/` ([D-20](DECISIONS.md)), linking a
+canonical entity/relationship, or a diff/divergence fact, to the source refs it already
+carries; evidence in [docs/evidence/m3-d1](../evidence/m3-d1/README.md). Provenance-only
+change classification, identity resolution, raw source rows, impact/risk and any
+provenance visualization are future.
 
 ## Recommended sequence
 
