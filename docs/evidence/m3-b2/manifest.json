@@ -1,0 +1,63 @@
+{
+  "milestone": "M3-B2",
+  "kind": "diagnostic review artifact (not customer-facing UI)",
+  "evidenceClass": "ILLUSTRATIVE / PROTOTYPE FICTION",
+  "source": {
+    "adapter": "serviceNowSchemaAdapter via executeAdapter",
+    "fixture": "serviceNowSchemaFixture + serviceNowSchemaContextFixture (src/exray/adapters/servicenow/fixture.ts)"
+  },
+  "snapshot": {
+    "snapshotId": "snap-fictional-sn-001",
+    "fingerprint": "28922661",
+    "entities": 5,
+    "relationships": 4
+  },
+  "font": {
+    "alias": "ExrayInter",
+    "version": "4.1",
+    "files": {
+      "InterVariable.woff2": {
+        "sha256": "693b77d4f32ee9b8bfc995589b5fad5e99adf2832738661f5402f9978429a8e3",
+        "bytes": 352240
+      }
+    }
+  },
+  "renderer": {
+    "chromePath": "/usr/bin/google-chrome",
+    "chromeVersion": "Chrome/154.0.8037.57",
+    "args": [
+      "--disable-gpu",
+      "--no-first-run",
+      "--no-default-browser-check",
+      "--disable-background-networking",
+      "--disable-component-update",
+      "--disable-default-apps",
+      "--disable-extensions",
+      "--disable-sync",
+      "--font-render-hinting=none",
+      "--hide-scrollbars",
+      "--mute-audio"
+    ],
+    "blockedExternalRequests": 0
+  },
+  "pages": {
+    "overview": {
+      "file": "m3-b2-overview.png",
+      "width": 1920,
+      "height": 1080,
+      "bytes": 306307,
+      "sha256": "08f490b96ab1bf7748b252570fbb7337eab9eac7f912579dcb11b72c1dfefe55",
+      "renderedTwiceIdentical": true,
+      "htmlSha256": "2622a5dc489938cce48d0a5dc4a3682e835bcb3f9df255d4df0357715ddfae50"
+    },
+    "detail": {
+      "file": "m3-b2-detail.png",
+      "width": 1920,
+      "height": 1080,
+      "bytes": 161094,
+      "sha256": "ef6fb42732cc55ddd440464984af8512db27cb386e90cbcebdca13ad4f2ee20c",
+      "renderedTwiceIdentical": true,
+      "htmlSha256": "342308f01b4cd9ec7ad13f8e5c65448c30b021c40eec70073b739b55895cd4c6"
+    }
+  }
+}
