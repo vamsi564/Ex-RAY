@@ -11,9 +11,12 @@ completed/current visual narrative foundation and is sufficient to proceed
 ([D-12](DECISIONS.md)); not to be redesigned. EX-RAY-GOV-001 (this documentation layer)
 precedes the next product milestone.
 
-M3-A complete (current slice): canonical model contract, deterministic normalization and
-fingerprint in `src/exray/model/` ([D-13](DECISIONS.md)). Ingestion, diffing and storage
-are still future.
+M3-A complete: canonical model contract, deterministic normalization and
+fingerprint in `src/exray/model/` ([D-13](DECISIONS.md)).
+
+M3-B complete (current slice): pure source-adapter boundary, shared executor and one
+fictional adapter in `src/exray/adapters/` ([D-14](DECISIONS.md)). Bounded ServiceNow
+capture/discovery, diffing and storage are still future.
 
 ## Recommended sequence
 
@@ -22,7 +25,7 @@ Visual narrative foundation: complete (baseline above).
 | # | Step | Intent |
 |---|---|---|
 | 1 | Canonical model (M3-A contract/normalization done) | Source-neutral enterprise system model/graph. |
-| 2 | Bounded ingestion/discovery | ServiceNow first ([D-11](DECISIONS.md)), limited scope. |
+| 2 | Bounded ingestion/discovery (M3-B adapter boundary done; capture/discovery next) | ServiceNow first ([D-11](DECISIONS.md)), limited scope. |
 | 3 | Diff/divergence engine | Deterministic N -> N+1 and reference-vs-customer. |
 | 4 | Evidence/provenance experience | Make evidence visible to the viewer. |
 | 5 | Basic web app | Product shell. |

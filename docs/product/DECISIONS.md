@@ -20,6 +20,7 @@ Sources: [CLAUDE.md](../../CLAUDE.md), issue EX-RAY-GOV-001 ("GOV-001"), and del
 | D-11 | ServiceNow is the first bounded implementation source/platform for MVP 0.1; the canonical model and Ex-RAY core remain vendor-neutral. | 2026-10-05 | Delegated PM continuity review (PR #5) |
 | D-12 | M2-A is sufficient visual-narrative foundation; the next product milestone is the canonical enterprise model/graph. | 2026-10-05 | Delegated PM continuity review (PR #5) |
 | D-13 | Canonical model is a vendor-neutral, versioned `CanonicalSnapshot` (entities, relationships, source refs; open string kinds; native types only as data) with pure deterministic normalization and fingerprint in `src/exray/model/`, independent of `EvidenceBundle`. Arrays keep caller order, including `sources`. | 2026-10-05 | M3-A (issue #6) |
+| D-14 | Source capture/I/O is separate from pure deterministic adapter mapping. Adapters map already-captured input to a canonical graph draft only; the shared executor in `src/exray/adapters/` owns the canonical envelope (schema, snapshot id, scope id, capture time, source id), then normalizes and fingerprints. Native types/ids appear only as `SourceRef` data. | 2026-10-05 | M3-B (issue #17) |
 
 ## Open
 
