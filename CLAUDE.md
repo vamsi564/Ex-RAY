@@ -59,22 +59,23 @@ document the judgment call for ChatGPT review.
 
 ## Sprint and usage discipline
 
-Claude and ChatGPT subscription capacity is a finite project resource.
+Use the available Claude subscription capacity aggressively for productive Ex-RAY work.
+Do not artificially ration turns or stop early merely to preserve allowance.
 
-- Work on one meaningful bounded task at a time.
+- Work on one meaningful bounded task at a time and give it enough autonomy to
+  implement, test, debug and self-review thoroughly.
 - Prefer completing and verifying the current task over starting several tasks.
 - Do not poll, repeatedly re-analyze unchanged code, or perform speculative
   rewrites merely to consume available capacity.
 - Reuse repository context and durable instructions instead of repeatedly
   restating the whole project.
-- Use the least expensive model / reasoning level that can safely complete the
-  task; reserve deeper reasoning for architecture, difficult debugging, or
-  ambiguous failures.
-- When running interactively and the client exposes usage information, check it
-  at sensible sprint boundaries. Do not interrupt implementation every few
-  minutes just to inspect usage.
-- When capacity is tight, finish the current safe checkpoint, leave the branch
-  and report in a recoverable state, and stop.
+- Use the reasoning/model depth genuinely needed for quality; do not choose a
+  weaker approach solely to conserve subscription capacity.
+- When the runtime exposes usage information, report it at sensible sprint
+  boundaries without interrupting implementation just to inspect usage.
+- If the Claude subscription/runtime capacity is genuinely exhausted, leave the
+  branch and report at the safest recoverable checkpoint, then wait for the next
+  allowance/session before continuing.
 - Never enable usage credits, API billing, or other pay-as-you-go mechanisms
   without founder approval.
 
