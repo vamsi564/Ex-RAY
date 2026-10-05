@@ -31,11 +31,16 @@ M3-C1 complete: deterministic `CanonicalSnapshot` diff contract + engine in
 `src/exray/diff/` ([D-17](DECISIONS.md)); technical evidence in
 [docs/evidence/m3-c1](../evidence/m3-c1/README.md).
 
-M3-C2 (current slice, pending review): diagnostic change inspection driven by the real
+M3-C2 complete and accepted: diagnostic change inspection driven by the real
 `diffSnapshots` output, rendered in the "Ex-RAY original, grounded" grammar
 ([D-18](DECISIONS.md)); evidence in [docs/evidence/m3-c2](../evidence/m3-c2/README.md).
-Provenance-only classification, rename/identity resolution, impact/risk, customer
-divergence UX and any production/customer-facing change visualization are future.
+
+M3-C3 (current slice, pending review): deterministic reference-vs-observed divergence
+contract `exray-canonical-divergence@1` in `src/exray/divergence/`, derived mechanically
+from `diffSnapshots` ([D-19](DECISIONS.md)); evidence in
+[docs/evidence/m3-c3](../evidence/m3-c3/README.md). Provenance-only classification,
+rename/identity resolution, impact/risk, customer divergence UX and any
+production/customer-facing change visualization are future.
 
 ## Recommended sequence
 
