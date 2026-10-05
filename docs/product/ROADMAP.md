@@ -9,7 +9,11 @@ M2-A complete and accepted: `editorial-light@1`, deterministic stipple variants,
 harness, evidence in [docs/evidence/m2-a](../evidence/m2-a/README.md). This is the
 completed/current visual narrative foundation and is sufficient to proceed
 ([D-12](DECISIONS.md)); not to be redesigned. EX-RAY-GOV-001 (this documentation layer)
-precedes the next product milestone, which is the canonical enterprise model/graph.
+precedes the next product milestone.
+
+M3-A complete (current slice): canonical model contract, deterministic normalization and
+fingerprint in `src/exray/model/` ([D-13](DECISIONS.md)). Ingestion, diffing and storage
+are still future.
 
 ## Recommended sequence
 
@@ -17,7 +21,7 @@ Visual narrative foundation: complete (baseline above).
 
 | # | Step | Intent |
 |---|---|---|
-| 1 | Canonical model (next after GOV-001) | Source-neutral enterprise system model/graph. |
+| 1 | Canonical model (M3-A contract/normalization done) | Source-neutral enterprise system model/graph. |
 | 2 | Bounded ingestion/discovery | ServiceNow first ([D-11](DECISIONS.md)), limited scope. |
 | 3 | Diff/divergence engine | Deterministic N -> N+1 and reference-vs-customer. |
 | 4 | Evidence/provenance experience | Make evidence visible to the viewer. |
