@@ -1,0 +1,104 @@
+{
+  "after": {
+    "fingerprint": "17b01ad7",
+    "snapshotId": "m3c2-target"
+  },
+  "before": {
+    "fingerprint": "53a41bab",
+    "snapshotId": "m3c2-baseline"
+  },
+  "entities": {
+    "added": [
+      {
+        "id": "N-400",
+        "kind": "datastore",
+        "name": "Audit Store",
+        "sources": [
+          {
+            "nativeId": "N-400",
+            "nativeType": "DST",
+            "sourceId": "fictional-native-source"
+          }
+        ]
+      }
+    ],
+    "modified": [
+      {
+        "after": {
+          "attributes": {
+            "replicas": 3,
+            "tier": "edge"
+          },
+          "description": "Accepts incoming requests",
+          "id": "N-100",
+          "kind": "service",
+          "name": "Intake Gateway",
+          "sources": [
+            {
+              "nativeId": "N-100",
+              "nativeType": "SVC",
+              "sourceId": "fictional-native-source"
+            }
+          ]
+        },
+        "before": {
+          "attributes": {
+            "replicas": 2,
+            "tier": "edge"
+          },
+          "description": "Accepts incoming requests",
+          "id": "N-100",
+          "kind": "service",
+          "name": "Intake Service",
+          "sources": [
+            {
+              "nativeId": "N-100",
+              "nativeType": "SVC",
+              "sourceId": "fictional-native-source"
+            }
+          ]
+        },
+        "changedFields": [
+          "name",
+          "attributes"
+        ],
+        "id": "N-100"
+      }
+    ],
+    "removed": []
+  },
+  "relationships": {
+    "added": [
+      {
+        "from": "N-200",
+        "id": "L-3",
+        "kind": "writes",
+        "sources": [
+          {
+            "nativeId": "L-3",
+            "nativeType": "PUT",
+            "sourceId": "fictional-native-source"
+          }
+        ],
+        "to": "N-400"
+      }
+    ],
+    "modified": [],
+    "removed": [
+      {
+        "from": "N-100",
+        "id": "L-1",
+        "kind": "calls",
+        "sources": [
+          {
+            "nativeId": "L-1",
+            "nativeType": "INV",
+            "sourceId": "fictional-native-source"
+          }
+        ],
+        "to": "N-200"
+      }
+    ]
+  },
+  "schema": "exray-canonical-diff@1"
+}

@@ -27,11 +27,15 @@ M3-B2 / M3-B2R complete and accepted: source-to-canonical visual inspection and 
 visual-language concepts; direction "Ex-RAY original, grounded" as a starting grammar
 ([D-16](DECISIONS.md)).
 
-M3-C1 (current slice): deterministic `CanonicalSnapshot` diff contract + engine in
+M3-C1 complete: deterministic `CanonicalSnapshot` diff contract + engine in
 `src/exray/diff/` ([D-17](DECISIONS.md)); technical evidence in
-[docs/evidence/m3-c1](../evidence/m3-c1/README.md). Provenance-only classification,
-rename/identity resolution, impact/risk, customer divergence UX and visualization are
-future.
+[docs/evidence/m3-c1](../evidence/m3-c1/README.md).
+
+M3-C2 (current slice, pending review): diagnostic change inspection driven by the real
+`diffSnapshots` output, rendered in the "Ex-RAY original, grounded" grammar
+([D-18](DECISIONS.md)); evidence in [docs/evidence/m3-c2](../evidence/m3-c2/README.md).
+Provenance-only classification, rename/identity resolution, impact/risk, customer
+divergence UX and any production/customer-facing change visualization are future.
 
 ## Recommended sequence
 

@@ -1,0 +1,89 @@
+{
+  "milestone": "M3-C2",
+  "kind": "diagnostic review artifact (not customer-facing UI)",
+  "evidenceClass": "ILLUSTRATIVE / PROTOTYPE FICTION",
+  "source": {
+    "adapter": "fictionalAdapter via executeAdapter",
+    "fixture": "fictionalNativeInputFixture + bounded edit set (scripts/diagnostics/m3c2/build.ts)"
+  },
+  "diff": {
+    "schema": "exray-canonical-diff@1",
+    "file": "diff.json",
+    "sha256": "de7aaa02ae3aa7096ba788aca6b598c25dd30539c2fd6b9c9d9f1260d27c894b"
+  },
+  "snapshots": {
+    "before": {
+      "snapshotId": "m3c2-baseline",
+      "fingerprint": "53a41bab"
+    },
+    "after": {
+      "snapshotId": "m3c2-target",
+      "fingerprint": "17b01ad7"
+    }
+  },
+  "counts": {
+    "entities": {
+      "added": 1,
+      "removed": 0,
+      "modified": 1,
+      "unchanged": 2
+    },
+    "relationships": {
+      "added": 1,
+      "removed": 1,
+      "modified": 0,
+      "unchanged": 1
+    }
+  },
+  "viewModel": {
+    "file": "view-model.json",
+    "sha256": "740735ad3262178d7dffb7875e3f48860856c54f825b5d873d746ea149cc436b"
+  },
+  "font": {
+    "alias": "ExrayInter",
+    "version": "4.1",
+    "files": {
+      "InterVariable.woff2": {
+        "sha256": "693b77d4f32ee9b8bfc995589b5fad5e99adf2832738661f5402f9978429a8e3",
+        "bytes": 352240
+      }
+    }
+  },
+  "renderer": {
+    "chromeVersion": "Chrome/154.0.8037.57",
+    "args": [
+      "--disable-gpu",
+      "--no-first-run",
+      "--no-default-browser-check",
+      "--disable-background-networking",
+      "--disable-component-update",
+      "--disable-default-apps",
+      "--disable-extensions",
+      "--disable-sync",
+      "--font-render-hinting=none",
+      "--hide-scrollbars",
+      "--mute-audio"
+    ],
+    "blockedExternalRequests": 0
+  },
+  "stills": {
+    "overview": {
+      "file": "m3-c2-overview.png",
+      "width": 1920,
+      "height": 1080,
+      "bytes": 177395,
+      "sha256": "60097fb2a492caf602e8e44cdb9262606443666f4d60ab1e480a265987e5128d",
+      "renderedTwiceIdentical": true,
+      "htmlSha256": "78a95694d84778f99eff2e5ea905c9ab961ad17bfb8c2783e2e6e2c6d1603121"
+    },
+    "detail": {
+      "file": "m3-c2-detail.png",
+      "width": 1920,
+      "height": 1080,
+      "bytes": 185616,
+      "sha256": "85f497faddc872f77ac57a17ece2cc17c2371076796cbe8abf971694476c3de0",
+      "renderedTwiceIdentical": true,
+      "htmlSha256": "5508c99edae2189939246d08a592998ea787db9dd98dc9c41de235fca412a2b4"
+    }
+  }
+}
