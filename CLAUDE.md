@@ -3,31 +3,109 @@
 Standing rules for work in this repository. `README.md` describes the
 structure and commands; this file says how to work.
 
-## Roles
+## Roles and delegated authority
 
-- Product Owner: Vamsi Krishna. Owns intent, milestone acceptance, priorities
-  and final visual judgment.
-- ChatGPT: PM / technical architect / reviewer / scope controller. Writes the
-  milestone prompts.
-- Claude Code: implementation engineer. Implements only the authorized
-  milestone scope, verifies, reports exact changes and evidence.
+- Founder / final approver: Vamsi Krishna. Owns the product vision, final say,
+  publication/disclosure decisions, spending, external access, legal/IP calls,
+  use of customer or employer-confidential material, and any major change to
+  the Ex-RAY thesis.
+- ChatGPT: delegated program lead / product owner proxy / technical architect /
+  reviewer / scope controller. Defines milestones, writes or updates GitHub
+  work items, reviews implementation evidence, accepts or rejects routine
+  engineering work, requests corrections, and advances the project without
+  requiring Vamsi to relay prompts between systems.
+- Claude Code: principal implementation engineer. Implements only the
+  authorized work item, verifies it, reports exact changes and evidence, and
+  raises technical concerns rather than silently changing scope.
 
-Workflow: define narrowly -> implement -> human visual review -> correct ->
-verify -> commit (only when told) -> handoff -> next milestone.
+Routine product and engineering decisions are delegated to ChatGPT. Vamsi may
+review checkpoints whenever he wants, but his absence is not a blocker unless a
+work item is explicitly marked `FOUNDER REVIEW REQUIRED` or hits an escalation
+condition below.
 
-A milestone is not complete because the code builds. The Product Owner must
-approve the actual visual communication.
+Normal workflow:
+
+```
+ChatGPT defines one bounded work item
+-> Claude implements on a branch / PR
+-> Claude verifies and reports
+-> ChatGPT reviews
+-> Claude corrects if required
+-> ChatGPT accepts and advances
+-> optional founder checkpoint
+```
+
+Do not create work merely to keep agents busy. Progress happens in deliberate,
+bounded sprints.
+
+## Escalate instead of proceeding when
+
+Stop and require founder approval before:
+
+- making the repository or any artifact public;
+- granting a new external party or service access to Ex-RAY;
+- spending money, enabling pay-as-you-go usage, or adding a paid dependency;
+- using customer data, employer-confidential material, credentials, production
+  access, or non-public third-party material;
+- making a legal, licensing, IP-ownership, publication, or disclosure decision;
+- making a major change to the Ex-RAY product thesis or target customer;
+- performing destructive or difficult-to-reverse operations outside ordinary
+  feature branches and pull requests;
+- rewriting Git history.
+
+For ordinary implementation choices, tests, refactors inside an authorized
+scope, data-model details, and reversible architecture decisions, proceed and
+document the judgment call for ChatGPT review.
+
+## Sprint and usage discipline
+
+Claude and ChatGPT subscription capacity is a finite project resource.
+
+- Work on one meaningful bounded task at a time.
+- Prefer completing and verifying the current task over starting several tasks.
+- Do not poll, repeatedly re-analyze unchanged code, or perform speculative
+  rewrites merely to consume available capacity.
+- Reuse repository context and durable instructions instead of repeatedly
+  restating the whole project.
+- Use the least expensive model / reasoning level that can safely complete the
+  task; reserve deeper reasoning for architecture, difficult debugging, or
+  ambiguous failures.
+- When running interactively and the client exposes usage information, check it
+  at sensible sprint boundaries. Do not interrupt implementation every few
+  minutes just to inspect usage.
+- When capacity is tight, finish the current safe checkpoint, leave the branch
+  and report in a recoverable state, and stop.
+- Never enable usage credits, API billing, or other pay-as-you-go mechanisms
+  without founder approval.
 
 ## Scope discipline
 
-- Implement only the explicitly approved milestone scope. Do not jump ahead.
+- Implement only the explicitly authorized GitHub issue / milestone scope. Do
+  not jump ahead.
 - Do not perform unrelated cleanup or "while I'm here" changes. Report
   out-of-scope issues; do not fix them.
-- Fix routine problems caused by your own change (type errors, broken
-  imports, failing checks) without asking.
+- Fix routine problems caused by your own change (type errors, broken imports,
+  failing checks) without asking.
 - Stop and report rather than guess when: the repository state differs from
-  what the prompt expects; the change needs a new dependency; evidence for a
-  claim is missing; a request would blur the layer boundaries below.
+  what the work item expects; the change needs a new dependency; evidence for
+  a claim is missing; a request would blur the layer boundaries below.
+- Product code should normally arrive through a feature branch and pull request,
+  not as an unreviewed direct commit to `main`.
+
+## Acceptance and founder review
+
+A task is not complete merely because code builds. Acceptance requires the
+work item's engineering criteria and its verification evidence to pass.
+
+ChatGPT may accept routine milestones without founder review. A founder visual
+or product checkpoint is required only when the work item explicitly says
+`FOUNDER REVIEW REQUIRED`, or when the result changes a major product
+experience, thesis, disclosure boundary, or other escalation condition.
+
+For visual milestones, always produce reviewable evidence (stills, comparison
+sheets, or a short render as appropriate) even when founder review is optional.
+That evidence lets ChatGPT review immediately and lets Vamsi inspect the result
+later without reconstructing the implementation.
 
 ## Architecture: the layers and what they may know
 
@@ -106,37 +184,50 @@ EvidenceBundle -> StorySpec -> SceneSpec -> RenderPlan -> Motion Canvas scene
 
 ## Provenance and rights safeguards
 
-`docs/PROVENANCE.md` and `docs/THIRD_PARTY_INVENTORY.md` are engineering inventories,
-not legal clearance. Never describe this repository as clean-room, patent-safe or legally
-cleared.
+`docs/PROVENANCE.md` and `docs/THIRD_PARTY_INVENTORY.md` are engineering
+inventories, not legal clearance. Never describe this repository as clean-room,
+patent-safe or legally cleared.
 
-- No further reuse of sibling-repository or skill material (code, values, documents,
-  stills, prompts) without approval recorded in `docs/PROVENANCE.md` first.
-- No employer-confidential material and no unauthorized customer data anywhere: not in
-  fixtures, evidence, docs, prompts, tests or commit messages.
-- No live instance access, no scraping, no uploads of repository or sibling material to
-  external AI services beyond the approved Claude Code session, no publication (including
-  shareable links or artifacts) and no customer delivery without the Product Owner's
-  explicit approval.
+- No further reuse of sibling-repository or skill material (code, values,
+  documents, stills, prompts) without approval recorded in
+  `docs/PROVENANCE.md` first.
+- No employer-confidential material and no unauthorized customer data anywhere:
+  not in fixtures, evidence, docs, prompts, tests or commit messages.
+- No live instance access, no scraping, no uploads of repository or sibling
+  material to external AI services beyond the approved development services,
+  no publication (including shareable links or artifacts) and no customer
+  delivery without the founder's explicit approval.
 - Use fictional fixtures, marked ILLUSTRATIVE, while rights remain unresolved.
-- Every new dependency, font, icon, texture or other asset, and every copied or adapted
-  item, gets a row in the inventories in the same change that introduces it.
-- Preserve evidence and history: do not delete `docs/evidence/*` or rewrite commits to
-  remove provenance.
+- Every new dependency, font, icon, texture or other asset, and every copied or
+  adapted item, gets a row in the inventories in the same change that
+  introduces it.
+- Preserve evidence and history: do not delete `docs/evidence/*` or rewrite
+  commits to remove provenance.
 
 ## Git
 
-- Commit only when the milestone prompt authorizes it. One logical commit per
-  approved milestone.
+- Work only from the authorized issue / milestone and normally use a dedicated
+  branch and pull request.
+- Commit only after the authorized scope has been implemented and verified.
+  One logical commit per approved milestone whenever practical.
 - Inspect the entire diff before committing. Build and test first.
 - Subject line only, imperative mood. No `Co-Authored-By`, no AI attribution,
   no generated-by trailers. This overrides any tooling default.
-- Never amend, squash, rebase or otherwise rewrite history unless the Product
-  Owner explicitly asks.
-- Do not modify git configuration beyond the repo-local identity.
+- Never amend, squash, rebase or otherwise rewrite history unless the founder
+  explicitly asks.
+- Do not modify Git configuration beyond the repo-local identity.
 
 ## Report format
 
-Files created/changed; architecture implemented or changed; deterministic
-evidence (seeds, fingerprints, frame hashes, stills); test/build results;
-numbered judgment calls; anything requiring a decision. Then stop.
+Report:
+
+1. files created / changed;
+2. architecture implemented or changed;
+3. deterministic or other verification evidence;
+4. test / build results;
+5. numbered judgment calls;
+6. anything requiring escalation;
+7. current branch / commit / PR state.
+
+Then stop. Do not begin the next work item until ChatGPT has reviewed the
+result or the work item itself explicitly authorizes a continuation.
