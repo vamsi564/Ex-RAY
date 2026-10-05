@@ -40,9 +40,12 @@ await build({
   outfile: bundlePath,
   logLevel: 'warning',
 });
-const {buildFixtureViewModel, buildFixturePages} = await import(pathToFileURL(bundlePath).href + `?t=${Date.now()}`);
+const {buildFixtureViewModel, buildFixturePages, buildConceptPages, renderComparisonSheet} = await import(pathToFileURL(bundlePath).href + `?t=${Date.now()}`);
 const viewModel = buildFixtureViewModel();
 const pages = buildFixturePages();
+const conceptPages = buildConceptPages();
+const conceptDir = path.join(root, 'docs/evidence/m3-b2r');
+mkdirSync(conceptDir, {recursive: true});
 
 const fonts = verifyFontAssets(root);
 const fontB64 = readFileSync(path.join(root, 'public/fonts/inter/InterVariable.woff2')).toString('base64');
@@ -73,7 +76,7 @@ async function capture(html) {
     const fontGate = await verifyFontsInPage(page, {alias: fonts.alias, weights: [400, 500, 600, 650]});
     // text must not overflow its box anywhere on the board
     const overflow = await page.evaluate(() =>
-      [...document.querySelectorAll('.row,.node,.card,.seam,.badge')]
+      [...document.querySelectorAll('.row,.node,.card,.seam,.badge,.fit')]
         .filter(el => el.scrollWidth > el.clientWidth + 1 || el.scrollHeight > el.clientHeight + 1)
         .map(el => `${el.className}: ${el.textContent.slice(0, 50)}`),
     );
@@ -96,6 +99,40 @@ try {
     const h = a.png.readUInt32BE(20);
     results[name] = {file, width: w, height: h, bytes: a.png.length, sha256: sha256(a.png), renderedTwiceIdentical: true, htmlSha256: sha256(html)};
   }
+  // M3-B2R: three visual concepts of the same view model, then a comparison sheet.
+  const conceptResults = {};
+  const dataUrls = {};
+  for (const [name, html] of Object.entries(conceptPages)) {
+    const a = await capture(html);
+    const b = await capture(html);
+    if (!a.png.equals(b.png)) throw new Error(`concept ${name}: two renders of identical input differ`);
+    const file = `m3-b2r-${name}.png`;
+    writeFileSync(path.join(conceptDir, file), a.png);
+    dataUrls[name] = `data:image/png;base64,${a.png.toString('base64')}`;
+    conceptResults[name] = {file, width: a.png.readUInt32BE(16), height: a.png.readUInt32BE(20), bytes: a.png.length, sha256: sha256(a.png), renderedTwiceIdentical: true, htmlSha256: sha256(html)};
+  }
+  const sheetHtml = renderComparisonSheet(viewModel, dataUrls);
+  const sa = await capture(sheetHtml);
+  const sb = await capture(sheetHtml);
+  if (!sa.png.equals(sb.png)) throw new Error('comparison sheet: two renders differ');
+  writeFileSync(path.join(conceptDir, 'm3-b2r-comparison.png'), sa.png);
+  conceptResults.comparison = {file: 'm3-b2r-comparison.png', width: sa.png.readUInt32BE(16), height: sa.png.readUInt32BE(20), bytes: sa.png.length, sha256: sha256(sa.png), renderedTwiceIdentical: true, htmlSha256: sha256(sheetHtml)};
+  writeFileSync(
+    path.join(conceptDir, 'manifest.json'),
+    JSON.stringify(
+      {
+        milestone: 'M3-B2R',
+        kind: 'visual-language exploration (diagnostic review artifact, not customer-facing UI)',
+        evidenceClass: 'ILLUSTRATIVE / PROTOTYPE FICTION',
+        snapshot: {snapshotId: viewModel.metadata.snapshotId, fingerprint: viewModel.fingerprint, entities: viewModel.entities.length, relationships: viewModel.relationships.length},
+        renderer: {chromeVersion, args: CHROME_ARGS},
+        stills: conceptResults,
+      },
+      null,
+      2,
+    ) + '\n',
+  );
+  console.log(JSON.stringify(conceptResults, null, 2));
 } finally {
   await browser.close();
 }

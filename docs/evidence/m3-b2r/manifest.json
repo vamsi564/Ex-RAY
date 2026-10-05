@@ -1,0 +1,65 @@
+{
+  "milestone": "M3-B2R",
+  "kind": "visual-language exploration (diagnostic review artifact, not customer-facing UI)",
+  "evidenceClass": "ILLUSTRATIVE / PROTOTYPE FICTION",
+  "snapshot": {
+    "snapshotId": "snap-fictional-sn-001",
+    "fingerprint": "28922661",
+    "entities": 5,
+    "relationships": 4
+  },
+  "renderer": {
+    "chromeVersion": "Chrome/154.0.8037.57",
+    "args": [
+      "--disable-gpu",
+      "--no-first-run",
+      "--no-default-browser-check",
+      "--disable-background-networking",
+      "--disable-component-update",
+      "--disable-default-apps",
+      "--disable-extensions",
+      "--disable-sync",
+      "--font-render-hinting=none",
+      "--hide-scrollbars",
+      "--mute-audio"
+    ]
+  },
+  "stills": {
+    "atlas": {
+      "file": "m3-b2r-atlas.png",
+      "width": 1920,
+      "height": 1080,
+      "bytes": 126295,
+      "sha256": "806f85d1433d49d838c23b9b5f5a78af0576b2ce7067ce480f35eb30711d01e5",
+      "renderedTwiceIdentical": true,
+      "htmlSha256": "f634e568bb013fb173fbf76efe275a41e8af01ff5b03385a4adc56ea28a50dc5"
+    },
+    "cartography": {
+      "file": "m3-b2r-cartography.png",
+      "width": 1920,
+      "height": 1080,
+      "bytes": 107093,
+      "sha256": "181111937d5f1a6db1b7c8461366d8457687039b9dd0ebc65ff5dcef8cf7681e",
+      "renderedTwiceIdentical": true,
+      "htmlSha256": "3ab501cabab69a0a4ee079afb3d12b881693208a17cdca9b8861576167f0df0c"
+    },
+    "exray": {
+      "file": "m3-b2r-exray.png",
+      "width": 1920,
+      "height": 1080,
+      "bytes": 131092,
+      "sha256": "b7dfd470ee845473715c750d3ef243d16a0ed4448e1641cdef4a786eb69c7c82",
+      "renderedTwiceIdentical": true,
+      "htmlSha256": "43aa7f8b12685054d44a83eaa9ed760b24b8edbd9b6f60a65483699a50a4278d"
+    },
+    "comparison": {
+      "file": "m3-b2r-comparison.png",
+      "width": 1920,
+      "height": 1080,
+      "bytes": 174325,
+      "sha256": "ab8343a64ccc7ceeab73c597a13e1c7e2b9064ed1fbbbb6828369530034ff350",
+      "renderedTwiceIdentical": true,
+      "htmlSha256": "60ff4507c76c63bf1bb978eb03dff8dc7089fef0367789afd0cdfc37770eed0b"
+    }
+  }
+}

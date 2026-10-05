@@ -8,6 +8,13 @@ import {
 } from '../../../src/exray/adapters/servicenow';
 import {buildInspectionViewModel} from './viewModel';
 import {renderInspectionPages} from './render';
+import {renderComparisonSheet, renderConceptPages} from './concepts';
+
+export {renderComparisonSheet};
+
+export function buildConceptPages() {
+  return renderConceptPages(buildFixtureViewModel());
+}
 
 export function buildFixtureViewModel() {
   const result = executeAdapter(serviceNowSchemaAdapter, serviceNowSchemaFixture, serviceNowSchemaContextFixture);

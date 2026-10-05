@@ -9,7 +9,8 @@ import {
   serviceNowSchemaFixture,
   type ServiceNowSchemaInput,
 } from '../src/exray/adapters/servicenow';
-import {buildFixturePages, buildFixtureViewModel} from '../scripts/diagnostics/m3b2/build';
+import {buildConceptPages, buildFixturePages, buildFixtureViewModel} from '../scripts/diagnostics/m3b2/build';
+import {renderConceptPages} from '../scripts/diagnostics/m3b2/concepts';
 import {renderInspectionPages} from '../scripts/diagnostics/m3b2/render';
 import {buildInspectionViewModel} from '../scripts/diagnostics/m3b2/viewModel';
 
@@ -80,8 +81,32 @@ test('pages are deterministic and the overview carries the fictional marker', ()
   assert.ok(a.overview.includes(buildFixtureViewModel().fingerprint));
 });
 
+test('M3-B2R concepts: three distinct deterministic pages from one executed snapshot, marked, no embedded facts', () => {
+  const vm = buildFixtureViewModel();
+  const a = buildConceptPages();
+  assert.deepEqual(a, buildConceptPages());
+  const pages = [a.atlas, a.cartography, a.exray];
+  assert.equal(new Set(pages).size, 3);
+  for (const html of pages) {
+    assert.ok(html.includes('ILLUSTRATIVE'));
+    assert.ok(html.includes(escHtml(vm.fingerprint)));
+    for (const e of vm.entities) assert.ok(html.includes(escHtml(e.name)), `${e.name} missing`);
+  }
+  const text = readFileSync(path.join(root, 'scripts/diagnostics/m3b2/concepts.ts'), 'utf8');
+  assert.ok(!/u_fict|servicenow:(table|field)|f0000000|f1000000/.test(text), 'concepts.ts must not embed fixture facts');
+  assert.ok(!/Math\.random|Date\.now|new Date\(|crypto\.getRandomValues/.test(text.replace(/\/\/.*$/gm, '')));
+});
+
+test('M3-B2R concepts follow the adapter: a changed input appears in all three', () => {
+  const changed = structuredClone(serviceNowSchemaFixture) as {tables: any[]; dictionary: any[]};
+  changed.dictionary.push({sys_id: 'f1000000000000000000000000000009', name: 'u_fict_asset', element: 'u_extra_probe'});
+  const vm = buildInspectionViewModel(changed as ServiceNowSchemaInput, run(changed as ServiceNowSchemaInput));
+  const p = renderConceptPages(vm);
+  for (const html of [p.atlas, p.cartography, p.exray]) assert.ok(html.includes('u_extra_probe'));
+});
+
 test('harness sources avoid platform randomness and clocks', () => {
-  for (const f of ['viewModel.ts', 'render.ts', 'build.ts', 'generate.mjs']) {
+  for (const f of ['viewModel.ts', 'render.ts', 'concepts.ts', 'build.ts', 'generate.mjs']) {
     const text = readFileSync(path.join(root, 'scripts/diagnostics/m3b2', f), 'utf8');
     const code = text.replace(/\/\/.*$/gm, '');
     if (f === 'generate.mjs') {
