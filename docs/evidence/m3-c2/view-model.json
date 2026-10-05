@@ -1,0 +1,210 @@
+{
+  "after": {
+    "fingerprint": "17b01ad7",
+    "snapshotId": "m3c2-target"
+  },
+  "before": {
+    "fingerprint": "53a41bab",
+    "snapshotId": "m3c2-baseline"
+  },
+  "details": [
+    {
+      "afterAnchors": [
+        {
+          "nativeId": "N-100",
+          "nativeType": "SVC",
+          "sourceId": "fictional-native-source"
+        }
+      ],
+      "beforeAnchors": [
+        {
+          "nativeId": "N-100",
+          "nativeType": "SVC",
+          "sourceId": "fictional-native-source"
+        }
+      ],
+      "fields": [
+        {
+          "after": "service",
+          "before": "service",
+          "changed": false,
+          "field": "kind"
+        },
+        {
+          "after": "Intake Gateway",
+          "before": "Intake Service",
+          "changed": true,
+          "field": "name"
+        },
+        {
+          "after": "Accepts incoming requests",
+          "before": "Accepts incoming requests",
+          "changed": false,
+          "field": "description"
+        },
+        {
+          "after": "{\"replicas\":3,\"tier\":\"edge\"}",
+          "attributeKeys": [
+            {
+              "after": "3",
+              "before": "2",
+              "changed": true,
+              "key": "replicas"
+            },
+            {
+              "after": "edge",
+              "before": "edge",
+              "changed": false,
+              "key": "tier"
+            }
+          ],
+          "before": "{\"replicas\":2,\"tier\":\"edge\"}",
+          "changed": true,
+          "field": "attributes"
+        }
+      ],
+      "id": "N-100",
+      "incident": [
+        {
+          "anchors": [
+            {
+              "nativeId": "L-1",
+              "nativeType": "INV",
+              "sourceId": "fictional-native-source"
+            }
+          ],
+          "changedFields": [],
+          "from": "N-100",
+          "id": "L-1",
+          "kind": "calls",
+          "state": "removed",
+          "to": "N-200"
+        }
+      ],
+      "kind": "service",
+      "name": "Intake Gateway",
+      "sourcesIdentical": true
+    }
+  ],
+  "diffSchema": "exray-canonical-diff@1",
+  "edges": [
+    {
+      "anchors": [
+        {
+          "nativeId": "L-1",
+          "nativeType": "INV",
+          "sourceId": "fictional-native-source"
+        }
+      ],
+      "changedFields": [],
+      "from": "N-100",
+      "id": "L-1",
+      "kind": "calls",
+      "state": "removed",
+      "to": "N-200"
+    },
+    {
+      "anchors": [
+        {
+          "nativeId": "L-2",
+          "nativeType": "PUT",
+          "sourceId": "fictional-native-source"
+        }
+      ],
+      "changedFields": [],
+      "from": "N-200",
+      "id": "L-2",
+      "kind": "writes",
+      "state": "unchanged",
+      "to": "N-300"
+    },
+    {
+      "anchors": [
+        {
+          "nativeId": "L-3",
+          "nativeType": "PUT",
+          "sourceId": "fictional-native-source"
+        }
+      ],
+      "changedFields": [],
+      "from": "N-200",
+      "id": "L-3",
+      "kind": "writes",
+      "state": "added",
+      "to": "N-400"
+    }
+  ],
+  "entityCounts": {
+    "added": 1,
+    "modified": 1,
+    "removed": 0,
+    "unchanged": 2
+  },
+  "nodes": [
+    {
+      "anchors": [
+        {
+          "nativeId": "N-100",
+          "nativeType": "SVC",
+          "sourceId": "fictional-native-source"
+        }
+      ],
+      "changedFields": [
+        "name",
+        "attributes"
+      ],
+      "id": "N-100",
+      "kind": "service",
+      "name": "Intake Gateway",
+      "state": "modified"
+    },
+    {
+      "anchors": [
+        {
+          "nativeId": "N-200",
+          "nativeType": "RTM",
+          "sourceId": "fictional-native-source"
+        }
+      ],
+      "changedFields": [],
+      "id": "N-200",
+      "kind": "runtime",
+      "name": "Validation Runtime",
+      "state": "unchanged"
+    },
+    {
+      "anchors": [
+        {
+          "nativeId": "N-300",
+          "nativeType": "DST",
+          "sourceId": "fictional-native-source"
+        }
+      ],
+      "changedFields": [],
+      "id": "N-300",
+      "kind": "datastore",
+      "name": "Ledger Store",
+      "state": "unchanged"
+    },
+    {
+      "anchors": [
+        {
+          "nativeId": "N-400",
+          "nativeType": "DST",
+          "sourceId": "fictional-native-source"
+        }
+      ],
+      "changedFields": [],
+      "id": "N-400",
+      "kind": "datastore",
+      "name": "Audit Store",
+      "state": "added"
+    }
+  ],
+  "relationshipCounts": {
+    "added": 1,
+    "modified": 0,
+    "removed": 1,
+    "unchanged": 1
+  }
+}
