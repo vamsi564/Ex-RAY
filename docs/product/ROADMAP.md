@@ -17,11 +17,21 @@ fingerprint in `src/exray/model/` ([D-13](DECISIONS.md)).
 M3-B complete: pure source-adapter boundary, shared executor and one
 fictional adapter in `src/exray/adapters/` ([D-14](DECISIONS.md)).
 
-M3-B1 (current slice): first bounded ServiceNow schema ingestion slice in
+M3-B1 complete: first bounded ServiceNow schema ingestion slice in
 `src/exray/adapters/servicenow/` ([D-15](DECISIONS.md)): offline, caller-supplied
 `sys_db_object` + `sys_dictionary` rows via the shared executor. Live transport/API/
 authentication, reference-field semantics, broader discovery, cross-source identity
-matching, diffing and storage are still future.
+matching and storage are still future.
+
+M3-B2 / M3-B2R complete and accepted: source-to-canonical visual inspection and three
+visual-language concepts; direction "Ex-RAY original, grounded" as a starting grammar
+([D-16](DECISIONS.md)).
+
+M3-C1 (current slice): deterministic `CanonicalSnapshot` diff contract + engine in
+`src/exray/diff/` ([D-17](DECISIONS.md)); technical evidence in
+[docs/evidence/m3-c1](../evidence/m3-c1/README.md). Provenance-only classification,
+rename/identity resolution, impact/risk, customer divergence UX and visualization are
+future.
 
 ## Recommended sequence
 

@@ -17,7 +17,8 @@ No LLM, no ServiceNow API, no database, no agent framework.
 |---|---|---|
 | `src/exray/utils/` | deterministic seed engine, hashing, stable JSON | nothing |
 | `src/exray/contracts/` | `EvidenceBundle`, `StorySpec`, `SceneSpec`, `RenderSpec` | utils |
-| `src/exray/model/` | vendor-neutral `CanonicalSnapshot`, normalization, fingerprint (upstream of `EvidenceBundle`; diffing is future) | utils |
+| `src/exray/model/` | vendor-neutral `CanonicalSnapshot`, normalization, fingerprint (upstream of `EvidenceBundle`) | utils |
+| `src/exray/diff/` | vendor-neutral deterministic `CanonicalSnapshot` diff (M3-C1): added/removed/modified by canonical id | model, utils |
 | `src/exray/adapters/` | pure source-adapter boundary: adapter contract, shared executor, one fictional adapter (capture/I/O is future and lives outside) | model, utils |
 | `src/exray/adapters/servicenow/` | source-specific sublayer of adapters (M3-B1): offline, caller-supplied `sys_db_object` + `sys_dictionary` rows -> canonical graph draft; no transport; fixture is prototype fiction | model, utils |
 | `src/exray/style/` | versioned style packs (`stone-light@1`) | contracts |
