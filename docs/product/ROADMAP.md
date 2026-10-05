@@ -11,13 +11,17 @@ completed/current visual narrative foundation and is sufficient to proceed
 ([D-12](DECISIONS.md)); not to be redesigned. EX-RAY-GOV-001 (this documentation layer)
 precedes the next product milestone, which is the canonical enterprise model/graph.
 
+M3-A (canonical snapshot contract, deterministic normalization and fingerprint in
+`src/exray/model/`, [D-13](DECISIONS.md)) is the current completed slice. Ingestion,
+diffing and persistence are still future work.
+
 ## Recommended sequence
 
 Visual narrative foundation: complete (baseline above).
 
 | # | Step | Intent |
 |---|---|---|
-| 1 | Canonical model (next after GOV-001) | Source-neutral enterprise system model/graph. |
+| 1 | Canonical model (M3-A contract done; storage open) | Source-neutral enterprise system model/graph. |
 | 2 | Bounded ingestion/discovery | ServiceNow first ([D-11](DECISIONS.md)), limited scope. |
 | 3 | Diff/divergence engine | Deterministic N -> N+1 and reference-vs-customer. |
 | 4 | Evidence/provenance experience | Make evidence visible to the viewer. |

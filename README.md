@@ -11,16 +11,20 @@ Milestone 1 is a vertical slice: static fixtures, one scene type
 (`architecture-change`), four primitives, a seeded decision engine, and tests.
 No LLM, no ServiceNow API, no database, no agent framework.
 
+Upstream (ingestion and diffing are future work, not implemented):
+`source adapter -> CanonicalSnapshot -> diff engine -> EvidenceBundle`.
+
 ## Layout
 
 | Path | Layer | May import |
 |---|---|---|
 | `src/exray/utils/` | deterministic seed engine, hashing, stable JSON | nothing |
+| `src/exray/model/` | vendor-neutral `CanonicalSnapshot`, normalization, fingerprint (upstream of evidence) | utils |
 | `src/exray/contracts/` | `EvidenceBundle`, `StorySpec`, `SceneSpec`, `RenderSpec` | utils |
 | `src/exray/style/` | versioned style packs (`stone-light@1`) | contracts |
 | `src/exray/primitives/` | `ArchitectureNode`, `Connector`, `Label`, `ChangeIndicator` (structured props only) | Motion Canvas |
 | `src/exray/compiler/` | `sceneBuilder` (story -> scenes), `renderPlan` (scenes -> plans, pure), `sceneCompiler` (plans -> Motion Canvas) | all of the above |
-| `src/exray/fixtures/` | sample evidence, story and render specs (prototype fiction) | contracts |
+| `src/exray/fixtures/` | sample evidence, story, render and canonical snapshot specs (prototype fiction) | contracts, model |
 | `src/scenes/` | thin Motion Canvas bridges; no architecture data lives here | compiler, fixtures |
 
 Rules that keep the layers honest:

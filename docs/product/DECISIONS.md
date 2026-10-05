@@ -19,12 +19,13 @@ Sources: [CLAUDE.md](../../CLAUDE.md), issue EX-RAY-GOV-001 ("GOV-001"), and del
 | D-10 | Provenance documents are engineering inventories, never legal clearance. | 2026-10-03 | CLAUDE.md |
 | D-11 | ServiceNow is the first bounded implementation source/platform for MVP 0.1; the canonical model and Ex-RAY core remain vendor-neutral. | 2026-10-05 | Delegated PM continuity review (PR #5) |
 | D-12 | M2-A is sufficient visual-narrative foundation; the next product milestone is the canonical enterprise model/graph. | 2026-10-05 | Delegated PM continuity review (PR #5) |
+| D-13 | Canonical model is a vendor-neutral, versioned graph snapshot (`src/exray/model/`): open canonical `kind` slugs, native types/ids only in source references, deterministic normalization, non-cryptographic fingerprint. Source refs are an unordered set (sorted); attribute arrays keep caller order. Independent of `EvidenceBundle`. | 2026-10-05 | M3-A (#6) |
 
 ## Open
 
 | Id | Question |
 |---|---|
-| O-02 | Canonical model representation and storage. |
+| O-02 | Canonical model storage/persistence (representation decided: D-13). |
 | O-03 | Web application stack. |
 | O-04 | BYOAI gateway scope and supported providers. |
 | O-05 | Detailed personas and the first target customer. |

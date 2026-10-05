@@ -110,6 +110,10 @@ later without reconstructing the implementation.
 ## Architecture: the layers and what they may know
 
 ```
+source adapter (future) -> CanonicalSnapshot -> diff engine (future) -> EvidenceBundle
+```
+
+```
 EvidenceBundle -> StorySpec -> SceneSpec -> RenderPlan -> Motion Canvas scene
  business facts   narrative    visual intent  pixels (pure)  mechanical emit
 ```
@@ -117,12 +121,13 @@ EvidenceBundle -> StorySpec -> SceneSpec -> RenderPlan -> Motion Canvas scene
 | Layer | Path | May import |
 |---|---|---|
 | utils | `src/exray/utils/` | nothing |
+| model | `src/exray/model/` | utils |
 | contracts | `src/exray/contracts/` | utils, grammar |
 | grammar | `src/exray/grammar/` | nothing |
 | style | `src/exray/style/` | contracts, grammar |
 | primitives | `src/exray/primitives/` | Motion Canvas, utils |
 | compiler | `src/exray/compiler/` | all of the above |
-| fixtures | `src/exray/fixtures/` | contracts |
+| fixtures | `src/exray/fixtures/` | contracts, model |
 | bridges | `src/scenes/` | compiler, fixtures |
 
 - Fixtures decide WHAT appears. The compiler decides HOW. Primitives only draw.
