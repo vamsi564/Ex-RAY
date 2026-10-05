@@ -6,22 +6,24 @@ Owns sequencing. **Order may change as evidence arrives**; changes are recorded 
 ## Baseline
 
 M2-A complete and accepted: `editorial-light@1`, deterministic stipple variants, render
-harness, evidence in [docs/evidence/m2-a](../evidence/m2-a/README.md). Not to be
-redesigned. EX-RAY-GOV-001 (this documentation layer) precedes the next product
-milestone.
+harness, evidence in [docs/evidence/m2-a](../evidence/m2-a/README.md). This is the
+completed/current visual narrative foundation and is sufficient to proceed
+([D-12](DECISIONS.md)); not to be redesigned. EX-RAY-GOV-001 (this documentation layer)
+precedes the next product milestone, which is the canonical enterprise model/graph.
 
 ## Recommended sequence
 
+Visual narrative foundation: complete (baseline above).
+
 | # | Step | Intent |
 |---|---|---|
-| 1 | Visual narrative foundation | Extend the visual grammar/narrative to express change and divergence. |
-| 2 | Canonical model | Source-neutral system model/graph. |
-| 3 | Bounded ingestion/discovery | One platform/source, limited scope. |
-| 4 | Diff/divergence engine | Deterministic N -> N+1 and reference-vs-customer. |
-| 5 | Evidence/provenance experience | Make evidence visible to the viewer. |
-| 6 | Basic web app | Product shell. |
-| 7 | BYOAI gateway | Provider-agnostic, optional. |
-| 8 | End-to-end narrative | Evidence to rendered story. |
-| 9 | Hardening/pilot | Only after the above. |
+| 1 | Canonical model (next after GOV-001) | Source-neutral enterprise system model/graph. |
+| 2 | Bounded ingestion/discovery | ServiceNow first ([D-11](DECISIONS.md)), limited scope. |
+| 3 | Diff/divergence engine | Deterministic N -> N+1 and reference-vs-customer. |
+| 4 | Evidence/provenance experience | Make evidence visible to the viewer. |
+| 5 | Basic web app | Product shell. |
+| 6 | BYOAI gateway | Provider-agnostic, optional. |
+| 7 | End-to-end narrative | Evidence to rendered story. |
+| 8 | Hardening/pilot | Only after the above. |
 
 Each step is split into bounded work items; none is authorized until ChatGPT defines it.

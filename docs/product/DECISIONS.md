@@ -17,12 +17,13 @@ Sources: [CLAUDE.md](../../CLAUDE.md) and issue EX-RAY-GOV-001 ("GOV-001").
 | D-08 | This private repository is the product source of truth. | 2026-10-05 | GOV-001 |
 | D-09 | Routine decisions are delegated to ChatGPT; founder escalation conditions are in CLAUDE.md. | 2026-10-05 | CLAUDE.md |
 | D-10 | Provenance documents are engineering inventories, never legal clearance. | 2026-10-03 | CLAUDE.md |
+| D-11 | ServiceNow is the first bounded implementation source/platform for MVP 0.1; the canonical model and Ex-RAY core remain vendor-neutral. | 2026-10-05 | Founder (PR #5) |
+| D-12 | M2-A is sufficient visual-narrative foundation; the next product milestone is the canonical enterprise model/graph. | 2026-10-05 | Founder (PR #5) |
 
 ## Open
 
 | Id | Question |
 |---|---|
-| O-01 | Which bounded platform/source is first? |
 | O-02 | Canonical model representation and storage. |
 | O-03 | Web application stack. |
 | O-04 | BYOAI gateway scope and supported providers. |

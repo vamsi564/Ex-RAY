@@ -7,7 +7,7 @@ Owns durable requirements. Thesis: [PRODUCT.md](PRODUCT.md). Sequencing:
 
 | Id | Requirement |
 |---|---|
-| MVP-01 | Support one bounded enterprise platform/source initially, with limited discovery/ingestion scope. |
+| MVP-01 | Support one bounded enterprise platform/source initially, with limited discovery/ingestion scope. The first source for MVP 0.1 is ServiceNow ([D-11](DECISIONS.md)); the core stays vendor-neutral. |
 | MVP-02 | Normalize ingested data into a canonical model independent of the source platform. |
 | MVP-03 | Produce deterministic diff/divergence results over the canonical model. |
 | MVP-04 | Every displayed claim carries evidence and provenance, classified as fact, fiction (marked ILLUSTRATIVE) or inference (labelled). |

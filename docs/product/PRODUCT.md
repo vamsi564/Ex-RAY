@@ -29,6 +29,12 @@ It helps people understand complex enterprise systems and change by combining:
 5. persona-appropriate visual explanation;
 6. optional AI reasoning/narrative assistance through a provider-agnostic BYOAI layer.
 
+## First source
+
+ServiceNow is the first bounded implementation source/platform for MVP 0.1
+([D-11](DECISIONS.md)). It is a source adapter only: the canonical model and Ex-RAY core
+remain vendor-neutral.
+
 ## Deterministic core + BYOAI
 
 The deterministic core (items 1-4 and the render pipeline) is independent of any AI
