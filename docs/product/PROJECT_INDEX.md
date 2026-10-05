@@ -5,7 +5,8 @@ Entry point. This file navigates; it does not specify the product.
 **Current baseline:** M2-A complete and accepted (`editorial-light@1`, deterministic
 stipple variants, render harness, M2-A evidence). Governance milestone: EX-RAY-GOV-001. M3-A complete: canonical snapshot
 contract, normalization and fingerprint (`src/exray/model/`). M3-B complete: pure
-source-adapter boundary with a fictional adapter (`src/exray/adapters/`); real capture/discovery is still future.
+source-adapter boundary with a fictional adapter (`src/exray/adapters/`). M3-B1: bounded offline ServiceNow
+schema adapter (`src/exray/adapters/servicenow/`, [D-15](DECISIONS.md)); live capture and broader discovery are still future.
 
 ## Who owns which truth
 

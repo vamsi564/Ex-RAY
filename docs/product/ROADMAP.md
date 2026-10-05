@@ -14,9 +14,14 @@ precedes the next product milestone.
 M3-A complete: canonical model contract, deterministic normalization and
 fingerprint in `src/exray/model/` ([D-13](DECISIONS.md)).
 
-M3-B complete (current slice): pure source-adapter boundary, shared executor and one
-fictional adapter in `src/exray/adapters/` ([D-14](DECISIONS.md)). Bounded ServiceNow
-capture/discovery, diffing and storage are still future.
+M3-B complete: pure source-adapter boundary, shared executor and one
+fictional adapter in `src/exray/adapters/` ([D-14](DECISIONS.md)).
+
+M3-B1 (current slice): first bounded ServiceNow schema ingestion slice in
+`src/exray/adapters/servicenow/` ([D-15](DECISIONS.md)): offline, caller-supplied
+`sys_db_object` + `sys_dictionary` rows via the shared executor. Live transport/API/
+authentication, reference-field semantics, broader discovery, cross-source identity
+matching, diffing and storage are still future.
 
 ## Recommended sequence
 
