@@ -52,6 +52,27 @@ test('changed facts change the fingerprint', () => {
   assert.notEqual(snapshotFingerprint(r), base);
 });
 
+test('whitespace-only required strings are rejected, not trimmed', () => {
+  const id = clone();
+  id.entities[0].id = '   ';
+  assert.throws(() => normalizeSnapshot(id), (err) => err instanceof SnapshotValidationError && /entities\[0\]\.id/.test(err.message));
+  const kind = clone();
+  kind.entities[0].kind = '\t\n ';
+  assert.throws(() => normalizeSnapshot(kind), /entities\[0\]\.kind/);
+  const sourceId = clone();
+  sourceId.metadata.sourceId = '  ';
+  assert.throws(() => normalizeSnapshot(sourceId), /metadata\.sourceId/);
+  const relKind = clone();
+  relKind.relationships[0].kind = ' ';
+  assert.throws(() => normalizeSnapshot(relKind), /relationships\[0\]\.kind/);
+});
+
+test('valid values with surrounding whitespace are preserved unmodified', () => {
+  const s = clone();
+  s.entities[0].name = ' Intake Service ';
+  assert.equal(normalizeSnapshot(s).entities.find((e) => e.id === 'intake-service')!.name, ' Intake Service ');
+});
+
 test('duplicate entity ids fail', () => {
   const s = clone();
   s.entities.push({...s.entities[0]});

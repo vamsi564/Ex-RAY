@@ -18,8 +18,8 @@ export class SnapshotValidationError extends Error {
 }
 
 function requireString(value: unknown, path: string): string {
-  if (typeof value !== 'string' || value.length === 0) {
-    throw new SnapshotValidationError(`${path} must be a non-empty string`);
+  if (typeof value !== 'string' || value.trim().length === 0) {
+    throw new SnapshotValidationError(`${path} must be a non-empty, non-blank string`);
   }
   return value;
 }
