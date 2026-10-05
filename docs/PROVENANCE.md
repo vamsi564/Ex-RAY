@@ -174,3 +174,14 @@ code, asset or dependency was added; the texture is procedural. Earlier sections
 | `src/fonts.ts` | NEW | registers the bundled alias from the woff2 bytes (`FontFace` constructor, CSS Font Loading API) so the face can be neither unloaded nor re-fetched mid-render | this repository | n/a | none |
 | `scripts/harness/compareVariants.mjs`, `reviewSheet.mjs`, `reviewBundle.mjs`; in `render.mjs`/`fontGate.mjs`/`verify.mjs`: canvas text-metrics signature, 100 ms in-export font trace, font-mutation lock, `--skip-negative`, `--port` | NEW | public puppeteer-core, Canvas 2D and CSS Font Loading APIs | this repository | n/a | none |
 | `docs/evidence/m2-a/*` | NEW outputs | rendered by this repository's harness; sheets composed by headless Chrome from the native frames | this repository | see THIRD_PARTY_INVENTORY.md D | none beyond the open items in section 6 |
+
+## 10. Milestone 3-B2 additions (2026-10-05)
+
+Rows for the source-to-canonical inspection harness. No dependency, font or other asset was added;
+the bundled Inter 4.1 (already inventoried in THIRD_PARTY_INVENTORY.md D) is embedded in the page
+only to render the stills. Earlier sections are unchanged.
+
+| Item in EX-RAY | Category | From | Known owner / author | Licence / permission known | Uncertainties |
+|---|---|---|---|---|---|
+| `scripts/diagnostics/m3b2/*`, `tests/m3b2-inspection.test.ts`, `inspect:m3-b2` script | NEW | written against this repository's M3-B1 adapter, the existing harness modules (`browser.mjs`, `fontGate.mjs`) and public puppeteer-core / esbuild APIs; palette values copied from `editorial-light@1` (this repository) | this repository | n/a | none |
+| `docs/evidence/m3-b2/*` (two stills, manifest, README) | NEW outputs | rendered by `npm run inspect:m3-b2` with bundled Inter | this repository | see THIRD_PARTY_INVENTORY.md D | all content is fictional fixture data |
